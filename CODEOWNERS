@@ -1,0 +1,12 @@
+# The owner reviews everything until a harness has its own maintainer. To add one, put a line for
+# that harness's directory below the catch-all (the last matching line wins), for example:
+#   /harnesses/react-vite/  @yeyo11 @some-maintainer
+
+*                    @yeyo11
+/harnesses/          @yeyo11
+
+# Anything that decides what runs on a contributor's or the library's machines.
+/.github/            @yeyo11
+/fixtures/           @yeyo11
+/index.json          @yeyo11
+/CODEOWNERS          @yeyo11

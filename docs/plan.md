@@ -720,6 +720,47 @@ context) of consent, execution, hidden text and the adapters' forbidden keys.
 | L2–L7 | One harness each: `monorepo-pnpm`, `tanstack-start`, `react-vite`, `nestjs`, `rust`, `go` | `harnesses/<name>/**` | sonnet | Validates; starter builds and passes its `checks` in CI; applies cleanly to its fixture and to a monorepo fixture's package; at most 60 instruction lines; 3+ eval cases decided by gates |
 | L8 | Review of L2–L7's instructions | review comments only | opus | Each instruction line is a fact the model lacks or a project command, no README repetition, no contradictions across harnesses |
 
+#### L1 as built (2026-12-22)
+
+L1 keeps the intent above; these are the places where the build had to decide something the plan
+left open. L2–L8 and the engine's E1, E4 and E7 depend on them.
+
+- **Tooling stack of this repository:** Node >= 22.18 (it runs `.ts` files without a build),
+  pnpm, TypeScript strict with `erasableSyntaxOnly`, `node:test`, Biome. The scripts live in
+  `.github/scripts/` and run as `node .github/scripts/cli.ts <scope|validate|fixtures|index>`.
+  `package.json`, `tsconfig.json`, `biome.json` and `.gitignore` are outside L1's ownership list,
+  but the scripts need them, so L1 created them. **No runtime dependencies**; the three dev
+  dependencies are `typescript`, `@types/node` and `@biomejs/biome`.
+- **Engine commands L1 assumes** (all in `.github/scripts/engine.ts`, the one place to change):
+  `harnessed validate <dir>`, `harnessed apply <dir> --here --target <path> --accept-all`,
+  `harnessed new <dir> <project> --accept-all`, `harnessed library index <dir> --out <file>` and
+  `harnessed --version`. `--accept-all` is used only in CI on a throwaway copy of a fixture. E4 and
+  E7 should provide these forms or tell the library to change `engine.ts`. `library index` is
+  expected to emit the index without `publishedAt`, listing only each harness's current version.
+- **History lives in the committed `index.json`.** The merge workflow merges the engine's index
+  with the previous one: published versions are kept untouched, a published version whose tree
+  changed is an error, only new versions get `publishedAt` (the merge time), `revoked` and
+  harnesses that left the tree are kept. Each new version is tagged `<name>@<version>` at the merge
+  commit, which is also the `commit` the index records. The index commit is made by the bot with
+  `[skip ci]`, so `main` needs to let `github-actions[bot]` push.
+- **Pull request scope** (`scope.ts`): one `harnesses/<name>/` directory and no other path; the id
+  is `public/<name>`; the version is semver and strictly greater than at the merge base; deleting a
+  harness is refused (revoke it); `index.json` may change only in `revoked`, in a pull request of
+  its own.
+- **Which fixtures a harness runs against:** `fixtures/<name>/fixture.json` declares `stacks`,
+  `targets` (path and `root`/`package`) and an optional `install`. A shared fixture applies when
+  all its `stacks` tags are among the harness's `stacks`; a harness may add its own under
+  `harnesses/<name>/fixtures/`. A harness with a `create` entry is also run as a starter. The
+  harness's `checks` are read as a string (run with `sh -c`), an argv array, or `{ root, package }`
+  of either. No fixture applicable is a failure.
+- **Not done in L1:** the check that `evals/report.json` names the current tree (Q3). It needs the
+  report's format, which the plan does not fix; for now review does it. The third-party actions
+  (`actions/checkout`, `actions/setup-node`) are pinned by SHA written from memory with no network
+  available: the owner should confirm them before the first run.
+- **Temporary:** the engine is installed from the git ref in the repository variable
+  `HARNESSED_REF` (fallback `main`) by `.github/actions/setup-engine`; replace it with an exact
+  `@yeyo11/harnessed` version once published.
+
 ### Claudio (this repository)
 
 | Task | Machine | What | Owns | Model | Done when |

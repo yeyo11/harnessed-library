@@ -1,0 +1,69 @@
+name: Index
+
+# Runs after every merge to main: regenerates index.json, stamps publishedAt on the harness
+# versions that are new, and tags each of them `<name>@<version>`.
+on:
+  push:
+    branches: [main]
+
+# One run at a time, in merge order, so two quick merges cannot overwrite each other's index.
+concurrency:
+  group: index
+  cancel-in-progress: false
+
+env:
+  # TEMPORARY, as in pull-request.yml.
+  HARNESSED_REF: ${{ vars.HARNESSED_REF || 'main' }}
+
+jobs:
+  index:
+    name: Regenerate index.json
+    runs-on: ubuntu-latest
+    # The only job in the repository that can write. It runs no harness content: it reads the tree
+    # that review already approved.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup-engine
+        with:
+          engine-ref: ${{ env.HARNESSED_REF }}
+
+      - name: Build the index
+        env:
+          MERGED_AT: ${{ github.event.head_commit.timestamp }}
+        run: |
+          node .github/scripts/cli.ts index \
+            --previous index.json \
+            --out index.json \
+            --now "$(date -u -d "$MERGED_AT" +%Y-%m-%dT%H:%M:%SZ)" \
+            --tags-out "$RUNNER_TEMP/tags.txt"
+
+      - name: Commit the index
+        run: |
+          if git diff --quiet -- index.json && [ -z "$(git ls-files --others --exclude-standard -- index.json)" ]; then
+            echo "index.json is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.json
+          git commit -m "chore(index): regenerate index.json [skip ci]"
+          git push origin HEAD:main
+
+      - name: Tag the new versions
+        run: |
+          # Each tag points at the merge commit the version was published from, the same commit
+          # the index records, not at the index commit above.
+          while read -r tag commit; do
+            [ -n "$tag" ] || continue
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              echo "Tag $tag already exists, leaving it."
+              continue
+            fi
+            git tag "$tag" "$commit"
+            git push origin "refs/tags/$tag"
+          done < "$RUNNER_TEMP/tags.txt"

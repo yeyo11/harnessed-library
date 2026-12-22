@@ -1,0 +1,33 @@
+name: Set up the harnessed engine
+description: Installs Node and the harnessed engine, and the tooling of this repository's scripts.
+
+inputs:
+  engine-ref:
+    description: >-
+      TEMPORARY. The git ref of github.com/yeyo11/harnessed to install the engine from, because the
+      package is not on npm yet. Pin it to a full commit SHA. When @yeyo11/harnessed is published,
+      replace the install step with `npm install --global @yeyo11/harnessed@<exact version>` and
+      delete this input.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # Pinned by commit SHA, as the library requires of every harness it publishes.
+    - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+      with:
+        node-version: 22
+
+    - name: Enable pnpm
+      shell: bash
+      run: corepack enable
+
+    - name: Install the engine from git (temporary, see the input above)
+      shell: bash
+      env:
+        ENGINE_REF: ${{ inputs.engine-ref }}
+      run: npm install --global "github:yeyo11/harnessed#${ENGINE_REF}"
+
+    - name: Check the engine runs
+      shell: bash
+      run: harnessed --version
