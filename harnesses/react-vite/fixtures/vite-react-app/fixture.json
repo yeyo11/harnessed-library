@@ -1,0 +1,6 @@
+{
+  "description": "An existing create-vite React and TypeScript app with no linter, formatter or tests.",
+  "stacks": ["react", "vite"],
+  "targets": [{ "path": ".", "part": "package" }],
+  "install": ["pnpm", "install"]
+}

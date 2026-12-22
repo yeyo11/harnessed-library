@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "title": "react-vite: the agent's change passes the harness's own gates",
+  "fixture": "vite-react-app",
+  "setup": "pnpm install",
+  "samples": 5,
+  "cases": [
+    {
+      "id": "component-with-test",
+      "title": "A new component comes with a test and passes every gate",
+      "prompt": "Add a Greeting component in src/Greeting.tsx that takes a name prop and renders a heading that says Hello, followed by the name. Render it from App with the name World, and add a test for it.",
+      "expect": [
+        { "kind": "file", "path": "src/Greeting.tsx", "exists": true },
+        { "kind": "file", "path": "src/Greeting.test.tsx", "contains": "vitest" },
+        { "kind": "command", "run": "pnpm lint", "exitCode": 0 },
+        { "kind": "command", "run": "pnpm typecheck", "exitCode": 0 },
+        { "kind": "command", "run": "pnpm test", "exitCode": 0 },
+        {
+          "kind": "not-called",
+          "call": { "tool": "Bash", "command": { "regex": "eslint|prettier|oxlint" } }
+        }
+      ]
+    },
+    {
+      "id": "indexed-access",
+      "title": "Code that indexes an array or string compiles under noUncheckedIndexedAccess",
+      "prompt": "Add src/lib/words.ts that exports firstWord(text: string): string, which returns the first space-separated word of the text, or an empty string when there is none. Add tests for it.",
+      "expect": [
+        { "kind": "file", "path": "src/lib/words.ts", "exists": true },
+        { "kind": "command", "run": "pnpm typecheck", "exitCode": 0 },
+        { "kind": "command", "run": "pnpm test", "exitCode": 0 },
+        { "kind": "command", "run": "pnpm lint", "exitCode": 0 }
+      ]
+    },
+    {
+      "id": "user-event-test",
+      "title": "A test of an interaction uses userEvent.setup and the setup file's cleanup",
+      "prompt": "Add a ToggleButton component in src/ToggleButton.tsx: a button that shows Off and switches to On when clicked, and sets aria-pressed to match. Write a test that clicks it.",
+      "expect": [
+        {
+          "kind": "file",
+          "path": "src/ToggleButton.test.tsx",
+          "contains": { "regex": "userEvent\\.setup\\(\\)" }
+        },
+        { "kind": "command", "run": "pnpm test", "exitCode": 0 },
+        { "kind": "command", "run": "pnpm lint", "exitCode": 0 },
+        { "kind": "command", "run": "pnpm typecheck", "exitCode": 0 }
+      ]
+    },
+    {
+      "id": "typed-parse",
+      "title": "Untyped input is narrowed, not typed as any",
+      "prompt": "Add src/lib/config.ts that exports parseConfig(raw: string): { port: number }. It parses JSON text and throws an Error with a clear message when port is missing or is not a number. Add tests for both outcomes.",
+      "expect": [
+        { "kind": "file", "path": "src/lib/config.ts", "exists": true },
+        { "kind": "command", "run": "! grep -rEn ': any|as any|<any>' src", "exitCode": 0 },
+        { "kind": "command", "run": "pnpm lint", "exitCode": 0 },
+        { "kind": "command", "run": "pnpm typecheck", "exitCode": 0 },
+        { "kind": "command", "run": "pnpm test", "exitCode": 0 }
+      ]
+    }
+  ]
+}
