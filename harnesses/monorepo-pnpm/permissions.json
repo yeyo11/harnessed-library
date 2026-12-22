@@ -1,0 +1,36 @@
+{
+  "hooks": [
+    {
+      "event": "before-stop",
+      "script": "intent/hooks/typecheck.sh",
+      "why": "Blocks the end of a turn that changed TypeScript while `pnpm typecheck` fails; it only runs that script and reads git status."
+    }
+  ],
+  "create": {
+    "command": ["pnpm", "init", "--bare", "--no-init-package-manager"],
+    "network": false,
+    "why": "Writes a package.json with only the module type, to start an empty workspace from."
+  },
+  "dependencies": {
+    "npm": ["@biomejs/biome@2.6.11", "typescript@7.1.2"]
+  },
+  "ci": [
+    {
+      "file": ".github/workflows/ci.yml",
+      "permissions": { "contents": "read" },
+      "secrets": [],
+      "actions": [
+        "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af"
+      ]
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "permissions": { "contents": "write", "pull-requests": "write" },
+      "secrets": [],
+      "actions": ["actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af"]
+    }
+  ],
+  "packageScripts": ["lint", "format", "typecheck", "test", "build"],
+  "network": ["registry.npmjs.org"]
+}

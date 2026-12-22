@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "public/monorepo-pnpm",
+  "version": "1.0.0",
+  "summary": "A pnpm workspace with Biome, strict TypeScript, CI, release-please and a typecheck gate.",
+  "description": "Sets up a pnpm monorepo for AI-assisted work: workspace-wide scripts, a Biome base and a strict tsconfig base that the team's own configs extend, a CI workflow, release-please in manifest mode, a hook that blocks the end of a turn while the workspace does not typecheck, and short instructions with the commands a model cannot guess. It is also a starter: `harnessed new` makes an empty workspace.",
+  "stacks": ["pnpm", "monorepo"],
+  "engines": { "harnessed": ">=0.0.0" },
+  "detect": [{ "workspace": "pnpm" }],
+  "scope": "both",
+  "params": {
+    "nodeVersion": {
+      "type": "string",
+      "description": "The Node.js version CI installs: a major version such as 22, or an exact one.",
+      "default": "22",
+      "pattern": "^[0-9]+(\\.[0-9]+){0,2}$",
+      "maxLength": 12
+    }
+  },
+  "files": {
+    "root": [
+      { "path": "biome.json", "mode": "extends", "stub": "biome.stub.json" },
+      { "path": "tsconfig.base.json", "mode": "extends", "stub": "tsconfig.base.stub.json" },
+      { "path": ".gitignore", "mode": "section", "section": "gitignore" },
+      {
+        "path": "package.json",
+        "mode": "keys",
+        "keys": [
+          "/scripts/lint",
+          "/scripts/format",
+          "/scripts/typecheck",
+          "/scripts/test",
+          "/scripts/build"
+        ]
+      },
+      { "path": "pnpm-workspace.yaml", "mode": "seed" },
+      { "path": ".github/workflows/ci.yml", "mode": "owned", "template": true },
+      { "path": ".github/workflows/release.yml", "mode": "owned", "template": true },
+      {
+        "path": "release-please-config.json",
+        "mode": "keys",
+        "keys": ["/packages/."]
+      },
+      { "path": ".release-please-manifest.json", "mode": "seed" }
+    ]
+  },
+  "intent": {
+    "root": {
+      "instructions": ["intent/instructions/root.md"],
+      "hooks": [
+        {
+          "event": "before-stop",
+          "script": "intent/hooks/typecheck.sh",
+          "blocking": true
+        }
+      ]
+    },
+    "package": {
+      "instructions": ["intent/instructions/package.md"]
+    }
+  },
+  "checks": {
+    "root": {
+      "lint": "pnpm lint",
+      "typecheck": "pnpm typecheck",
+      "test": "pnpm test",
+      "build": "pnpm build"
+    }
+  },
+  "dependencies": {
+    "root": {
+      "npm": {
+        "dev": {
+          "@biomejs/biome": "2.6.11",
+          "typescript": "7.1.2"
+        }
+      }
+    }
+  },
+  "create": {
+    "command": ["pnpm", "init", "--bare", "--no-init-package-manager"],
+    "network": false,
+    "expects": ["package.json"],
+    "why": "No scaffolding tool exists for a pnpm workspace; this only writes the root package.json, and the harness adds the workspace file and the rest."
+  },
+  "release": {
+    "tool": "release-please",
+    "keys": ["/packages/."]
+  }
+}

@@ -1,0 +1,3 @@
+{
+  "extends": "./.harnessed/public/monorepo-pnpm/tsconfig.base.json"
+}
