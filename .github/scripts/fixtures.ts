@@ -10,7 +10,7 @@
 
 import { cp, mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { applyArgv, newArgv } from "./engine.ts";
 
 export type Part = "root" | "package";
@@ -184,7 +184,9 @@ export async function runFixture(args: {
   exec: Exec;
   log: (line: string) => void;
 }): Promise<RunResult> {
-  const { harnessDir, checks, fixture, exec, log } = args;
+  const { checks, fixture, exec, log } = args;
+  // The engine runs inside the scratch copy, so the harness path must not depend on the cwd.
+  const harnessDir = resolve(args.harnessDir);
   const scenario = `fixture ${fixture.name}`;
   const scratch = await mkdtemp(join(tmpdir(), "harnessed-fixture-"));
   try {
@@ -228,7 +230,8 @@ export async function runStarter(args: {
   exec: Exec;
   log: (line: string) => void;
 }): Promise<RunResult> {
-  const { harnessDir, checks, exec, log } = args;
+  const { checks, exec, log } = args;
+  const harnessDir = resolve(args.harnessDir);
   const scenario = "starter";
   const scratch = await mkdtemp(join(tmpdir(), "harnessed-starter-"));
   const project = join(scratch, "app");

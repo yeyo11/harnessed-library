@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
 import {
   checkCommand,
@@ -123,7 +123,7 @@ describe("loadFixtures and runFixture", () => {
       assert.deepEqual(result, { scenario: "fixture demo", ok: true });
       const lines = calls.map((c) => c.argv.join(" "));
       const apply = lines.findIndex((l) =>
-        l.startsWith("harnessed apply harnesses/demo --here --target apps/web"),
+        l.startsWith(`harnessed apply ${resolve("harnesses/demo")} --here --target apps/web`),
       );
       assert.ok(apply > 0, "apply runs after the repository is prepared");
       assert.ok(lines.indexOf("pnpm install") > apply);
