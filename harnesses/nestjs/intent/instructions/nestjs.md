@@ -1,0 +1,8 @@
+## NestJS gates
+
+- Commands, from this package: `pnpm exec biome check .` (lint and format check; add `--write` to fix), `pnpm typecheck` (`tsc --noEmit`, tests included), `pnpm test` (unit, `src/**/*.spec.ts`), `pnpm test:e2e` (`test/*.e2e-spec.ts`), `pnpm build` (`nest build`, which leaves out specs). Before you finish, Biome, `typecheck`, `test` and `build` pass, and `test:e2e` too when you touched routes, guards, pipes or module wiring.
+- Biome is the only linter and formatter. `pnpm lint` and `pnpm format` run it unless their scripts are still the Nest CLI's Oxlint and Prettier; do not add ESLint, Oxlint or Prettier configuration. `biome.json` and `tsconfig.json` extend a base in `.harnessed/public/nestjs/`; never edit that folder, change the project's own file, which overrides the base.
+- Never turn an import of an injected class (a provider, or a constructor parameter's type) into `import type`: `emitDecoratorMetadata` needs the value, `tsc` does not notice, and Nest fails when the app starts with "can't resolve dependencies". Biome's `useImportType` is off for this reason.
+- `@Body({ schema })`, `@Param(...)` and `@Query(...)` validate nothing until a `StandardSchemaValidationPipe` (or `ValidationPipe` for class-validator DTOs) is registered. Register it as an `APP_PIPE` provider in a module, not with `app.useGlobalPipes` in `main.ts`: e2e tests build the app without `main.ts` and would skip validation. A DTO that is only an `interface` or a type validates nothing.
+- Code from `nest g` is not Biome-formatted: run `pnpm exec biome check --write .` after it.
+- Async work in a handler or provider is awaited or returned; Biome fails a floating or misused promise.

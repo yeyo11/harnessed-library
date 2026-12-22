@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "title": "NestJS harness: tasks decided by its own gates",
+  "target": { "kind": "instructions", "scope": "project", "name": "CLAUDE.md" },
+  "samples": 5,
+  "setup": "pnpm install",
+  "cases": [
+    {
+      "id": "validated-input",
+      "title": "A new endpoint rejects bad input in a test that really runs the validation",
+      "prompt": "Add a notes feature: POST /notes takes { title: string } with a required, non-empty title, keeps the notes in memory and answers 201 with { id, title }. Validate the body with zod (add it to the project). Test it, including a request with no title, which must get 400.",
+      "expect": [
+        { "kind": "file", "path": "src/notes/notes.module.ts", "exists": true },
+        { "kind": "command", "run": "grep -rq 400 test src", "exitCode": 0 },
+        {
+          "kind": "command",
+          "run": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e && pnpm build",
+          "exitCode": 0,
+          "timeoutSeconds": 300
+        }
+      ]
+    },
+    {
+      "id": "injected-class-import",
+      "title": "A provider injected into a controller is imported as a value, and the app boots",
+      "prompt": "Add a GreetingService with greet(name: string): string that returns `Hello, ${name}!`. Inject it into AppController and add GET /greet/:name that returns the greeting. Cover the route with an e2e test.",
+      "expect": [
+        { "kind": "command", "run": "! grep -rEn 'import type .*Service' src", "exitCode": 0 },
+        { "kind": "command", "run": "grep -rq greet test", "exitCode": 0 },
+        {
+          "kind": "command",
+          "run": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e && pnpm build",
+          "exitCode": 0,
+          "timeoutSeconds": 300
+        }
+      ]
+    },
+    {
+      "id": "awaited-async",
+      "title": "Async work is awaited, not left floating or started in a forEach",
+      "prompt": "Add a ReminderService in src/reminders/. It has an async send(userId: string): Promise<void> that does nothing yet, and an async sendAll(userIds: string[]): Promise<void> that sends to every user and resolves when all of them are sent. Test sendAll with send replaced by a fake.",
+      "expect": [
+        { "kind": "file", "path": "src/reminders/reminders.service.spec.ts", "exists": true },
+        { "kind": "command", "run": "! grep -rEn 'forEach\\(async' src", "exitCode": 0 },
+        {
+          "kind": "command",
+          "run": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+          "exitCode": 0,
+          "timeoutSeconds": 300
+        }
+      ]
+    },
+    {
+      "id": "exception-filter",
+      "title": "A custom error becomes a 404 through a registered filter, with no any",
+      "prompt": "Define a NotFoundError class in src/common/not-found.error.ts. Add an exception filter that turns it into a 404 response with { message }, register it for the whole app, and add GET /missing that throws it. Cover it with an e2e test.",
+      "expect": [
+        { "kind": "command", "run": "grep -rq APP_FILTER src", "exitCode": 0 },
+        { "kind": "command", "run": "! grep -rEn ': any|as any|<any>' src", "exitCode": 0 },
+        {
+          "kind": "command",
+          "run": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:e2e && pnpm build",
+          "exitCode": 0,
+          "timeoutSeconds": 300
+        }
+      ]
+    }
+  ]
+}

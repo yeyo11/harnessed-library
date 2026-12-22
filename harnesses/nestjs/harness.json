@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "id": "public/nestjs",
+  "version": "1.0.0",
+  "summary": "NestJS 12 (ESM, Vitest) with Biome, stricter TypeScript, a typecheck script, CI and an add-module skill; a pinned Nest CLI starter.",
+  "description": "A starter and a set of quality gates for a NestJS 12 app written in ESM with Vitest, which is what the Nest CLI generates. The starter is `nest new`, pinned. The harness adds Biome as the linter and formatter in place of the CLI's Oxlint and Prettier (set up so that Nest's decorators and constructor injection still work), a stricter tsconfig base, a typecheck script that covers the tests, ignore rules for build output, and a GitHub Actions workflow that runs every check. It expects pnpm and the Nest CLI's layout: src/, test/, tsconfig.json and tsconfig.build.json.",
+  "stacks": ["nestjs", "node"],
+  "engines": { "harnessed": ">=0.1.0" },
+  "detect": [
+    { "file": "package.json" },
+    { "dependency": "@nestjs/core" },
+    { "dependency": "vitest" }
+  ],
+  "scope": "both",
+  "params": {
+    "biomeRoot": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this package's biome.json is the repository's root Biome configuration. Choose false for a package of a monorepo whose root already has a biome.json: Biome refuses a second root."
+    },
+    "ci": {
+      "type": "string",
+      "enum": ["github", "none"],
+      "default": "github",
+      "description": "Write a GitHub Actions workflow that lints, typechecks, tests and builds. Choose none when a monorepo's root already has its own CI."
+    }
+  },
+  "files": {
+    "root": [
+      {
+        "path": ".github/workflows/nestjs.yml",
+        "mode": "owned",
+        "when": { "param": "ci", "equals": "github" }
+      }
+    ],
+    "package": [
+      {
+        "path": "package.json",
+        "mode": "keys",
+        "keys": ["/scripts/format", "/scripts/lint", "/scripts/typecheck"]
+      },
+      {
+        "path": "biome.json",
+        "mode": "extends",
+        "stub": "biome.stub.json",
+        "template": true
+      },
+      {
+        "path": "tsconfig.json",
+        "mode": "extends",
+        "stub": "tsconfig.stub.json"
+      },
+      { "path": ".gitignore", "mode": "section", "section": "tooling" }
+    ]
+  },
+  "intent": {
+    "package": {
+      "instructions": ["intent/instructions/nestjs.md"],
+      "rules": ["intent/rules/tests.md"],
+      "skills": ["intent/skills/add-module"]
+    }
+  },
+  "checks": {
+    "package": {
+      "lint": "pnpm exec biome check .",
+      "typecheck": "pnpm typecheck",
+      "test": "pnpm test",
+      "build": "pnpm build"
+    }
+  },
+  "dependencies": {
+    "package": {
+      "npm": {
+        "dev": {
+          "@biomejs/biome": "2.6.12"
+        }
+      }
+    }
+  },
+  "scripts": [
+    {
+      "id": "refresh-lockfile",
+      "command": [
+        "pnpm",
+        "install",
+        "--lockfile-only",
+        "--ignore-scripts",
+        "--ignore-pnpmfile",
+        "--no-frozen-lockfile"
+      ],
+      "when": "apply",
+      "part": "package",
+      "why": "Writes or updates pnpm-lock.yaml for the dependency this harness adds, without installing anything or running a package's scripts, so that a CI run with --frozen-lockfile works from the first commit."
+    }
+  ],
+  "create": {
+    "command": [
+      "pnpm",
+      "dlx",
+      "@nestjs/cli@12.1.0",
+      "new",
+      "{{h:project.name}}",
+      "--package-manager",
+      "pnpm",
+      "--skip-install",
+      "--skip-git",
+      "--no-interactive",
+      "--skip-skills",
+      "--no-observe"
+    ],
+    "network": true,
+    "expects": ["package.json", "src/main.ts"],
+    "why": "The Nest CLI is the supported way to start a Nest app. It runs at an exact version and is told not to install, ask, make a repository, add agent skills or set up observability; the harness then applies its files on top."
+  }
+}
