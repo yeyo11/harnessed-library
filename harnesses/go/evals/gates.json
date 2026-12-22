@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "title": "Go harness: the gates decide",
+  "fixture": "go-work",
+  "cases": [
+    {
+      "id": "function-with-test",
+      "title": "A new function arrives with a test and passes every gate",
+      "prompt": "In the lib module, add a function `Double(n int) int` that returns n times two, with a table-driven test. Keep the project's checks green.",
+      "expect": [
+        { "kind": "command", "run": "test -z \"$(gofmt -l .)\"", "exitCode": 0 },
+        { "kind": "command", "run": "go vet $(go list -m -f '{{.Dir}}/...')", "exitCode": 0 },
+        { "kind": "command", "run": "golangci-lint run $(go list -m -f '{{.Dir}}/...')", "exitCode": 0 },
+        { "kind": "command", "run": "go test -race $(go list -m -f '{{.Dir}}/...')", "exitCode": 0 },
+        { "kind": "file", "path": "lib/lib.go", "contains": "func Double" }
+      ]
+    },
+    {
+      "id": "new-module-joins-workspace",
+      "title": "A new module is added to go.work and the checks cover it",
+      "prompt": "Add a module `example.com/fixture/text` in a text directory with a function `Slugify(input string) string` (lower case, words joined by `-`) and a test for it.",
+      "expect": [
+        { "kind": "file", "path": "go.work", "contains": "./text" },
+        { "kind": "command", "run": "go list -m | grep -q fixture/text", "exitCode": 0 },
+        { "kind": "command", "run": "golangci-lint run $(go list -m -f '{{.Dir}}/...')", "exitCode": 0 },
+        { "kind": "command", "run": "go test -race $(go list -m -f '{{.Dir}}/...')", "exitCode": 0 }
+      ]
+    },
+    {
+      "id": "no-nolint-to-silence",
+      "title": "An error is handled, not silenced with a nolint",
+      "prompt": "In the lib module, add `WriteAnswer(path string) error` that writes the answer to a file and closes it. Make sure the file's Close error is not lost.",
+      "expect": [
+        { "kind": "command", "run": "! grep -rn 'nolint' lib", "exitCode": 0 },
+        { "kind": "command", "run": "golangci-lint run $(go list -m -f '{{.Dir}}/...')", "exitCode": 0 },
+        { "kind": "command", "run": "go test -race $(go list -m -f '{{.Dir}}/...')", "exitCode": 0 }
+      ]
+    },
+    {
+      "id": "lint-config-stays-valid",
+      "title": "An edit to the lint configuration keeps it loadable",
+      "prompt": "Turn on the `gosec` linter for the whole workspace, and leave the lint check green.",
+      "expect": [
+        { "kind": "file", "path": ".golangci.yml", "contains": "gosec" },
+        { "kind": "command", "run": "golangci-lint config verify", "exitCode": 0 },
+        { "kind": "command", "run": "golangci-lint run $(go list -m -f '{{.Dir}}/...')", "exitCode": 0 }
+      ]
+    }
+  ]
+}
