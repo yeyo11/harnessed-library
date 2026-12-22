@@ -1,0 +1,72 @@
+name: Pull request
+
+on:
+  pull_request:
+    branches: [main]
+
+# Nothing here needs more than reading the repository: a pull request from a fork runs a harness's
+# own checks, and those must never see a token that can write.
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  # TEMPORARY: the engine is not on npm yet. Set the repository variable HARNESSED_REF to a full
+  # commit SHA of github.com/yeyo11/harnessed; the fallback is its moving main branch.
+  HARNESSED_REF: ${{ vars.HARNESSED_REF || 'main' }}
+
+jobs:
+  tooling:
+    name: Library tooling
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  scope:
+    name: One harness per pull request
+    runs-on: ubuntu-latest
+    outputs:
+      harness: ${{ steps.scope.outputs.harness }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0 # the diff against the merge base needs the history
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+      - id: scope
+        env:
+          BASE: origin/${{ github.base_ref }}
+        # HEAD is the merge of the pull request into its base, so the diff is what merging changes.
+        run: node .github/scripts/cli.ts scope --base "$BASE" --head HEAD
+
+  harness:
+    name: Harness ${{ needs.scope.outputs.harness }}
+    needs: scope
+    if: needs.scope.outputs.harness != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: ./.github/actions/setup-engine
+        with:
+          engine-ref: ${{ env.HARNESSED_REF }}
+      - name: Validate
+        env:
+          HARNESS: harnesses/${{ needs.scope.outputs.harness }}
+        run: node .github/scripts/cli.ts validate --harness "$HARNESS"
+      - name: Apply to the fixtures and run the harness's checks
+        env:
+          HARNESS: harnesses/${{ needs.scope.outputs.harness }}
+        run: node .github/scripts/cli.ts fixtures --harness "$HARNESS"

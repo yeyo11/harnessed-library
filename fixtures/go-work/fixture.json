@@ -1,0 +1,16 @@
+{
+  "description": "A go.work with one service and one library module.",
+  "stacks": [
+    "go"
+  ],
+  "targets": [
+    {
+      "path": ".",
+      "part": "root"
+    },
+    {
+      "path": "svc",
+      "part": "package"
+    }
+  ]
+}

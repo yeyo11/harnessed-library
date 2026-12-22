@@ -1,0 +1,21 @@
+{
+  "description": "A pnpm workspace with one app and one shared package.",
+  "stacks": [
+    "pnpm",
+    "monorepo"
+  ],
+  "targets": [
+    {
+      "path": ".",
+      "part": "root"
+    },
+    {
+      "path": "apps/web",
+      "part": "package"
+    }
+  ],
+  "install": [
+    "pnpm",
+    "install"
+  ]
+}

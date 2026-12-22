@@ -1,0 +1,17 @@
+{
+  "description": "A Cargo workspace with one library crate.",
+  "stacks": [
+    "rust",
+    "cargo"
+  ],
+  "targets": [
+    {
+      "path": ".",
+      "part": "root"
+    },
+    {
+      "path": "crates/core",
+      "part": "package"
+    }
+  ]
+}

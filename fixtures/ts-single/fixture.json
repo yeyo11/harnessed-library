@@ -1,0 +1,16 @@
+{
+  "description": "One TypeScript package with no workspace.",
+  "stacks": [
+    "typescript"
+  ],
+  "targets": [
+    {
+      "path": ".",
+      "part": "root"
+    }
+  ],
+  "install": [
+    "pnpm",
+    "install"
+  ]
+}
