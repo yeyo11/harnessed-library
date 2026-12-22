@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "public/tanstack-start",
+  "version": "1.0.0",
+  "summary": "TanStack Start (React) with Biome, strict TypeScript, Vitest and a CI workflow; a pinned starter.",
+  "description": "A starter for TanStack Start with React, made by the pinned TanStack CLI and then brought up to the library's bar: Biome for lint and format, a strict tsconfig base, Vitest with Testing Library, a typecheck that regenerates the route tree, and one CI workflow. Applied to an existing app it adds the same tooling without touching its source. The instructions hold only what the model gets wrong about Start: where code runs, server functions, route files and the generated route tree.",
+  "stacks": ["tanstack-start", "tanstack-router", "react", "vite"],
+  "engines": { "harnessed": ">=0.1.0" },
+  "detect": [
+    { "file": "package.json" },
+    { "dependency": "@tanstack/react-start" }
+  ],
+  "scope": "both",
+  "params": {
+    "biomeRoot": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this package's biome.json is the repository's root Biome configuration. Choose false for a package of a monorepo whose root already has a biome.json: Biome refuses a second root."
+    },
+    "ci": {
+      "type": "string",
+      "enum": ["github", "none"],
+      "default": "github",
+      "description": "Write a GitHub Actions workflow that lints, typechecks, tests and builds. Choose none when a monorepo's root already has its own CI."
+    }
+  },
+  "files": {
+    "root": [
+      {
+        "path": ".github/workflows/tanstack-start.yml",
+        "mode": "owned",
+        "when": { "param": "ci", "equals": "github" }
+      }
+    ],
+    "package": [
+      {
+        "path": "package.json",
+        "mode": "keys",
+        "keys": ["/scripts/format", "/scripts/lint", "/scripts/test", "/scripts/typecheck"]
+      },
+      {
+        "path": "biome.json",
+        "mode": "extends",
+        "stub": "biome.stub.json",
+        "template": true
+      },
+      {
+        "path": "tsconfig.json",
+        "mode": "extends",
+        "stub": "tsconfig.stub.json"
+      },
+      { "path": "vitest.config.ts", "mode": "seed" },
+      { "path": "src/tests/setup.ts", "mode": "seed" },
+      { "path": "src/tests/setup.test.tsx", "mode": "seed" }
+    ]
+  },
+  "intent": {
+    "package": {
+      "instructions": ["intent/instructions/tanstack-start.md"],
+      "rules": ["intent/rules/routes.md"],
+      "skills": ["intent/skills/add-route"]
+    }
+  },
+  "checks": {
+    "package": {
+      "lint": "pnpm lint",
+      "typecheck": "pnpm typecheck",
+      "test": "pnpm test",
+      "build": "pnpm build"
+    }
+  },
+  "dependencies": {
+    "package": {
+      "npm": {
+        "dev": {
+          "@biomejs/biome": "2.6.11",
+          "@testing-library/dom": "10.4.2",
+          "@testing-library/react": "16.3.3",
+          "jsdom": "31.3.0",
+          "vitest": "5.1.2"
+        }
+      }
+    }
+  },
+  "create": {
+    "command": [
+      "pnpm",
+      "dlx",
+      "@tanstack/cli@0.73.3",
+      "create",
+      "{{h:project.name}}",
+      "--framework",
+      "React",
+      "--package-manager",
+      "pnpm",
+      "--no-toolchain",
+      "--blank",
+      "--no-git",
+      "--no-intent",
+      "--no-install",
+      "--non-interactive"
+    ],
+    "network": true,
+    "expects": ["package.json"],
+    "why": "The TanStack CLI is the supported way to start a Start app; --no-toolchain leaves lint and format to this harness and --no-install leaves the one install to you."
+  }
+}

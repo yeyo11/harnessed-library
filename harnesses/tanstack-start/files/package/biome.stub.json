@@ -1,0 +1,5 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "root": {{h:biomeRoot}},
+  "extends": ["./.harnessed/public/tanstack-start/biome.json"]
+}

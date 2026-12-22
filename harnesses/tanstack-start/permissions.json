@@ -1,0 +1,45 @@
+{
+  "create": {
+    "command": [
+      "pnpm",
+      "dlx",
+      "@tanstack/cli@0.73.3",
+      "create",
+      "{{h:project.name}}",
+      "--framework",
+      "React",
+      "--package-manager",
+      "pnpm",
+      "--no-toolchain",
+      "--blank",
+      "--no-git",
+      "--no-intent",
+      "--no-install",
+      "--non-interactive"
+    ],
+    "network": true,
+    "why": "Runs the TanStack CLI at an exact version to write the starter's files. It downloads the CLI from the npm registry, and the CLI itself may send anonymous usage statistics unless TANSTACK_CLI_TELEMETRY_DISABLED=1 is set in your environment."
+  },
+  "dependencies": {
+    "npm": [
+      "@biomejs/biome@2.6.11",
+      "@testing-library/dom@10.4.2",
+      "@testing-library/react@16.3.3",
+      "jsdom@31.3.0",
+      "vitest@5.1.2"
+    ]
+  },
+  "ci": [
+    {
+      "file": ".github/workflows/tanstack-start.yml",
+      "permissions": { "contents": "read" },
+      "secrets": [],
+      "actions": [
+        "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af"
+      ]
+    }
+  ],
+  "packageScripts": ["format", "lint", "test", "typecheck"],
+  "network": ["registry.npmjs.org"]
+}

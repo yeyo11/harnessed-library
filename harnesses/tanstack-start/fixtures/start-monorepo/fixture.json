@@ -1,0 +1,9 @@
+{
+  "description": "A pnpm workspace with one TanStack Start app in apps/web and no Biome, CI or tests of its own.",
+  "stacks": ["tanstack-start", "pnpm", "monorepo"],
+  "targets": [
+    { "path": ".", "part": "root" },
+    { "path": "apps/web", "part": "package" }
+  ],
+  "install": ["pnpm", "install"]
+}

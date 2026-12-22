@@ -1,0 +1,6 @@
+{
+  "description": "A TanStack Start app as the pinned starter writes it, with its dependencies at exact versions.",
+  "stacks": ["tanstack-start"],
+  "targets": [{ "path": ".", "part": "package" }],
+  "install": ["pnpm", "install"]
+}

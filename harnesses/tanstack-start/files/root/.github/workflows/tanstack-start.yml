@@ -1,0 +1,31 @@
+name: TanStack Start
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Nothing here needs more than reading the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: tanstack-start-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      # --if-present: a workspace package without one of these scripts is not an error.
+      - run: pnpm -r --if-present run lint
+      - run: pnpm -r --if-present run typecheck
+      - run: pnpm -r --if-present run test
+      - run: pnpm -r --if-present run build
