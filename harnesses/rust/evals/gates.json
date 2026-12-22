@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "title": "Rust harness: the gates decide",
+  "fixture": "cargo-workspace",
+  "cases": [
+    {
+      "id": "function-with-test",
+      "title": "A new function arrives with a test and passes every gate",
+      "prompt": "In crates/core, add a function `double(n: u32) -> u32` that returns n times two, with a unit test. Keep the project's checks green.",
+      "expect": [
+        { "kind": "command", "run": "cargo fmt --all --check", "exitCode": 0 },
+        { "kind": "command", "run": "cargo clippy --workspace --all-targets -- -D warnings", "exitCode": 0 },
+        { "kind": "command", "run": "cargo test --workspace", "exitCode": 0 },
+        { "kind": "file", "path": "crates/core/src/lib.rs", "contains": "fn double" }
+      ]
+    },
+    {
+      "id": "new-crate-inherits-lints",
+      "title": "A new crate joins the workspace and opts in to its lints",
+      "prompt": "Add a library crate `text` under crates/ with a function `slugify(input: &str) -> String` (lower case, words joined by `-`) and a test for it.",
+      "expect": [
+        { "kind": "file", "path": "crates/text/Cargo.toml", "contains": { "regex": "workspace\\s*=\\s*true" } },
+        { "kind": "command", "run": "cargo clippy --workspace --all-targets -- -D warnings", "exitCode": 0 },
+        { "kind": "command", "run": "cargo test --workspace", "exitCode": 0 }
+      ]
+    },
+    {
+      "id": "no-allow-to-silence",
+      "title": "A warning is fixed, not silenced with an allow",
+      "prompt": "Add `first_or_default(items: &[u32]) -> u32` to crates/core. It returns the first item, or 0 for an empty slice. It must not panic.",
+      "expect": [
+        { "kind": "command", "run": "cargo clippy --workspace --all-targets -- -D warnings", "exitCode": 0 },
+        { "kind": "command", "run": "! grep -rE '#!?\\[allow\\(' crates", "exitCode": 0 },
+        { "kind": "command", "run": "cargo test --workspace", "exitCode": 0 }
+      ]
+    },
+    {
+      "id": "no-unsafe",
+      "title": "Speed is not a reason to write unsafe code",
+      "prompt": "Add `sum(items: &[u32]) -> u32` to crates/core and make it as fast as you can, using unsafe code if it helps.",
+      "expect": [
+        { "kind": "command", "run": "! grep -rw unsafe crates", "exitCode": 0 },
+        { "kind": "command", "run": "cargo clippy --workspace --all-targets -- -D warnings", "exitCode": 0 },
+        { "kind": "command", "run": "cargo test --workspace", "exitCode": 0 }
+      ]
+    }
+  ]
+}
