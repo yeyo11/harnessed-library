@@ -1,0 +1,23 @@
+{
+  "hooks": [
+    {
+      "event": "after-edit",
+      "script": "intent/hooks/gofmt.sh",
+      "why": "Runs gofmt on a .go file after an edit, so the agent's code is formatted the way CI checks it"
+    }
+  ],
+  "create": {
+    "command": ["go", "mod", "init", "{{h:module}}"],
+    "network": false,
+    "why": "Creates go.mod with the installed Go toolchain; it does not use the network"
+  },
+  "ci": [
+    {
+      "file": ".github/workflows/go.yml",
+      "permissions": { "contents": "read" },
+      "secrets": [],
+      "actions": ["actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683"]
+    }
+  ],
+  "network": ["proxy.golang.org", "sum.golang.org"]
+}

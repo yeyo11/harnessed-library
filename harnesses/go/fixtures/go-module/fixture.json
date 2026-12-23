@@ -1,0 +1,5 @@
+{
+  "description": "A single Go module with no go.work: the root and the package are the same directory.",
+  "stacks": ["go"],
+  "targets": [{ "path": ".", "part": "root" }]
+}

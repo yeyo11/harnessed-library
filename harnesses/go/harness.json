@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "public/go",
+  "version": "1.0.0",
+  "summary": "Go: golangci-lint v2 config, vet and race-detector tests in CI, a gofmt hook, go.work aware, and a starter",
+  "description": "Sets up a Go module, or one module of a go.work workspace, so that gofmt, go vet, golangci-lint (version 2 configuration) and go test -race are the gates an agent's work must pass: a .golangci.yml at the repository root that every module shares, a GitHub Actions workflow that runs the same four checks over every workspace module, and an after-edit hook that runs gofmt on the file just edited. As a starter it runs go mod init and seeds a small program with a table-driven test.",
+  "stacks": ["go"],
+  "engines": { "harnessed": ">=0.0.0" },
+  "detect": [{ "file": "go.mod" }],
+  "scope": "both",
+  "params": {
+    "module": {
+      "type": "string",
+      "description": "The module path for a new project (go mod init). Ignored when you apply the harness to a module that already exists.",
+      "default": "example.com/app",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._~/-]*$",
+      "maxLength": 200
+    },
+    "starter": {
+      "type": "boolean",
+      "description": "Seed a small program (main.go and internal/hello with a test). Turn it off when you apply the harness to a module that already has code.",
+      "default": true
+    }
+  },
+  "files": {
+    "root": [
+      { "path": ".golangci.yml", "mode": "owned" },
+      { "path": ".gitignore", "mode": "section", "section": "ignores" },
+      { "path": ".github/workflows/go.yml", "mode": "owned" }
+    ],
+    "package": [
+      {
+        "path": "main.go",
+        "mode": "seed",
+        "template": true,
+        "when": { "param": "starter", "equals": true }
+      },
+      {
+        "path": "internal/hello/hello.go",
+        "mode": "seed",
+        "when": { "param": "starter", "equals": true }
+      },
+      {
+        "path": "internal/hello/hello_test.go",
+        "mode": "seed",
+        "when": { "param": "starter", "equals": true }
+      }
+    ]
+  },
+  "intent": {
+    "root": {
+      "instructions": ["intent/instructions/go.md"],
+      "hooks": [
+        {
+          "event": "after-edit",
+          "script": "intent/hooks/gofmt.sh",
+          "blocking": false,
+          "globs": ["**/*.go"]
+        }
+      ]
+    },
+    "package": { "instructions": ["intent/instructions/module.md"] }
+  },
+  "checks": {
+    "root": {
+      "lint": "golangci-lint run $(go list -m -f '{{.Dir}}/...')",
+      "typecheck": "go vet $(go list -m -f '{{.Dir}}/...')",
+      "test": "go test -race $(go list -m -f '{{.Dir}}/...')",
+      "build": "go build $(go list -m -f '{{.Dir}}/...')",
+      "format": "test -z \"$(gofmt -l .)\""
+    },
+    "package": {
+      "lint": "golangci-lint run ./...",
+      "typecheck": "go vet ./...",
+      "test": "go test -race ./...",
+      "build": "go build ./...",
+      "format": "test -z \"$(gofmt -l .)\""
+    }
+  },
+  "create": {
+    "command": ["go", "mod", "init", "{{h:module}}"],
+    "network": false,
+    "expects": ["go.mod"],
+    "why": "Creates go.mod. There is no package to pin: the go line it writes is the installed toolchain's, and the module path is the module parameter."
+  }
+}

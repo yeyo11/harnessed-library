@@ -1,0 +1,31 @@
+# golangci-lint v2 configuration (the file is read from the repository root by every module).
+# The linters are the `standard` set (errcheck, govet, ineffassign, staticcheck, unused) plus the
+# ones below, which catch what an agent writes most often: ignored or unwrapped errors, leaked
+# response bodies, calls without a context, and silenced warnings.
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - copyloopvar
+    - errorlint
+    - gocritic
+    - misspell
+    - noctx
+    - nolintlint
+    - unconvert
+    - usestdlibvars
+  settings:
+    nolintlint:
+      # A //nolint needs one named linter and a reason, so it can be reviewed and later removed.
+      require-explanation: true
+      require-specific: true
+  exclusions:
+    presets:
+      - std-error-handling
+      - common-false-positives
+
+formatters:
+  enable:
+    - gofmt
