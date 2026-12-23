@@ -67,6 +67,44 @@
           }
         }
       ]
+    },
+    {
+      "id": "public/nestjs",
+      "path": "harnesses/nestjs",
+      "summary": "NestJS 12 (ESM, Vitest) with Biome, stricter TypeScript, a typecheck script, CI and an add-module skill; a pinned Nest CLI starter.",
+      "stacks": [
+        "nestjs",
+        "node"
+      ],
+      "detect": [
+        {
+          "file": "package.json"
+        },
+        {
+          "dependency": "@nestjs/core"
+        },
+        {
+          "dependency": "vitest"
+        }
+      ],
+      "maintainers": [
+        "@yeyo11"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "commit": "f1cdddb2fd5e2ebc7f4705e0cfb72b2246473a3b",
+          "tree": "fac5e9718221e4dc7fd3ba9759d3f4faba7be59e",
+          "publishedAt": "2026-12-23T09:14:20Z",
+          "engines": {
+            "harnessed": ">=0.1.0"
+          },
+          "adapters": {
+            "agents-md": "1.0.0",
+            "claude-code": "1.0.0"
+          }
+        }
+      ]
     }
   ],
   "revoked": []
