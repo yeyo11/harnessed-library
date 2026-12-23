@@ -38,20 +38,28 @@ On every pull request that changes a harness:
 2. **`harnessed validate`**: schema, claims, permissions completeness, hidden text, the instruction
    budget, pinned `create` and actions.
 3. **Fixtures**: the harness is applied to each fixture it matches, in a scratch copy, and its own
-   `checks` (lint, typecheck, test, build, format) run on the result. If the harness has a
-   `create` entry, it is also run as a starter with `harnessed new` and must pass the same checks.
+   `checks` (lint, typecheck, test, build, format) run on the result: the `root` checks on a root
+   target, the `package` checks on a package target. A scenario that runs no check fails. If the
+   harness has a `create` entry, it is also run as a starter with `harnessed new` and must pass
+   the same checks (each kind from `root`, else from `package`).
 
 Fixtures live in [fixtures/](fixtures/README.md). A shared fixture applies to your harness when
 every tag in the fixture's `stacks` is in your `harness.json` `stacks`, so you do not edit shared
 files. If no shared fixture fits, add fixtures of your own under `harnesses/<name>/fixtures/`, with
 the same `fixture.json`. A harness with no fixture to run against fails CI.
 
-To try the same steps locally, install the engine and run, from the repository root:
+To try the same steps locally, build the engine at the commit the workflows pin (`HARNESSED_REF`),
+put `harnessed` on your PATH, **commit your harness** (the engine reads it from `HEAD`, not from
+the working tree, and the script refuses uncommitted changes to it) and run, from the repository
+root:
 
 ```sh
-harnessed validate harnesses/<name>
+node .github/scripts/cli.ts validate --harness harnesses/<name>
 node .github/scripts/cli.ts fixtures --harness harnesses/<name>
 ```
+
+The log lists every executable item CI accepted for each target, with its hash and its content:
+read it as a reviewer would.
 
 ## Evals
 
