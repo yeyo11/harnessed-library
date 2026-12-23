@@ -63,6 +63,10 @@ jobs:
       - uses: ./.github/actions/setup-engine
         with:
           engine-ref: ${{ env.HARNESSED_REF }}
+      # After the engine, which brings Node: the choice of toolchains is read by a script.
+      - uses: ./.github/actions/setup-toolchains
+        with:
+          harness: harnesses/${{ needs.scope.outputs.harness }}
       - name: Validate
         env:
           HARNESS: harnesses/${{ needs.scope.outputs.harness }}

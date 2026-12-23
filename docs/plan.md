@@ -778,9 +778,25 @@ left open. L2–L8 and the engine's E1, E4 and E7 depend on them.
   (a harness's own lint would check it). A starter is installed with the manager its
   `package.json` names, else its lockfile's, else the one that ran `create`.
 - **Not done in L1:** the check that `evals/report.json` names the current tree (Q3). It needs the
-  report's format, which the plan does not fix; for now review does it. The third-party actions
-  (`actions/checkout`, `actions/setup-node`) are pinned by SHA written from memory with no network
-  available: the owner should confirm them before the first run.
+  report's format, which the plan does not fix; for now review does it.
+- **Actions, checked 2026-12-23.** Every `uses:` in `.github` is pinned by commit SHA with its
+  `# vX.Y.Z` comment, and each SHA was compared with `git ls-remote <repo> refs/tags/<tag>` (L1 had
+  written them from memory): `actions/checkout` v4.2.2, `actions/setup-node` v4.1.0 and
+  `actions/setup-go` v7.1.0 all match (lightweight tags, so the tag's SHA is the commit). Newer
+  majors of the first two exist; moving to them is a change of its own.
+- **Toolchains per harness** (`setup-toolchains`, `toolchains.ts`). The harness job installs only
+  what the harness's checks need, decided from its `stacks`, the command words in its `checks` and
+  its `create` command: Go (`actions/setup-go`, `cache: false`) for `go`/`gofmt`, golangci-lint for
+  a check that runs it, Rust (rustup's pinned toolchain with clippy and rustfmt) for
+  `cargo`/`rustc`/`rustfmt`. A Go pull request installs no Rust; a Node one installs neither.
+  Departure from the task's wording ("the version the harness pins"): the harness format has no
+  field for toolchain versions and a pull request must not pick the toolchain its own checks run
+  on, so the versions are the library's, in `.github/toolchains.json` (a harness pull request
+  cannot change it: the scope check allows one harness directory only). golangci-lint is installed
+  with `go install ...@<exact version>` (checked against the public checksum database, and what the
+  Go harness's own workflow does), not through its official action or a binary with a checksum:
+  neither could be verified without network access beyond `ls-remote`; swap it when someone can
+  read the release's checksum file.
 - **Temporary:** the engine is built from the commit `HARNESSED_REF` pins in both workflows by
   `.github/actions/setup-engine`; replace it with an exact `@yeyo11/harnessed` version once
   published.

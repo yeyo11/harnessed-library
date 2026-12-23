@@ -16,8 +16,10 @@ import {
 } from "./fixtures.ts";
 import { type LibraryIndex, stampIndex } from "./index-stamp.ts";
 import { checkScope } from "./scope.ts";
+import { describeToolchains, type Pins, parsePins, toolchainsFor } from "./toolchains.ts";
 
 const INDEX_FILE = "index.json";
+const PINS_FILE = ".github/toolchains.json";
 // The public library's namespace (plan, 8.1); the engine needs it only for the very first index.
 const NAMESPACE = "public";
 const LIBRARY_NAME = "harnessed-library";
@@ -142,6 +144,33 @@ async function index(argv: string[]): Promise<number> {
   return 0;
 }
 
+/** Prints which toolchains the harness's checks need, and sets them as outputs for the workflow. */
+function toolchains(argv: string[]): number {
+  const { values } = parseArgs({
+    args: argv,
+    options: { harness: { type: "string" }, pins: { type: "string", default: PINS_FILE } },
+  });
+  if (!values.harness) {
+    console.error("Usage: toolchains --harness harnesses/<name> [--pins <file>]");
+    return 2;
+  }
+  let manifest: unknown;
+  let pins: Pins;
+  try {
+    manifest = JSON.parse(readFileSync(join(values.harness, "harness.json"), "utf8"));
+    pins = parsePins(readFileSync(values.pins ?? PINS_FILE, "utf8"));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    return 1;
+  }
+  const needed = toolchainsFor(manifest, pins);
+  setOutput("go-version", needed.go ?? "");
+  setOutput("golangci-lint-version", needed.golangciLint ?? "");
+  setOutput("rust-toolchain", needed.rust ?? "");
+  console.log(describeToolchains(needed));
+  return 0;
+}
+
 async function validate(argv: string[]): Promise<number> {
   const { values } = parseArgs({ args: argv, options: { harness: { type: "string" } } });
   if (!values.harness) {
@@ -220,12 +249,14 @@ async function main(): Promise<number> {
       return scope(rest);
     case "index":
       return index(rest);
+    case "toolchains":
+      return toolchains(rest);
     case "validate":
       return validate(rest);
     case "fixtures":
       return fixtures(rest);
     default:
-      console.error("Usage: cli.ts <scope|validate|fixtures|index> [options]");
+      console.error("Usage: cli.ts <scope|toolchains|validate|fixtures|index> [options]");
       return 2;
   }
 }
