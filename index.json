@@ -105,6 +105,54 @@
           }
         }
       ]
+    },
+    {
+      "id": "public/react-vite",
+      "path": "harnesses/react-vite",
+      "summary": "React 19 with Vite and TypeScript: Biome, strict types, Vitest with Testing Library, CI and an edit-time format hook.",
+      "stacks": [
+        "react",
+        "vite"
+      ],
+      "detect": [
+        {
+          "file": "package.json"
+        },
+        {
+          "dependency": "react"
+        },
+        {
+          "dependency": "vite"
+        },
+        {
+          "not": {
+            "dependency": "next"
+          }
+        },
+        {
+          "not": {
+            "dependency": "@tanstack/react-start"
+          }
+        }
+      ],
+      "maintainers": [
+        "@yeyo11"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "commit": "15a378d34e82894cbbdad9ce71d89155b60487a1",
+          "tree": "6f9f47614fdac0f5e1dbf6167f145526a655bbcd",
+          "publishedAt": "2026-12-23T09:14:48Z",
+          "engines": {
+            "harnessed": ">=0.1.0"
+          },
+          "adapters": {
+            "agents-md": "1.0.0",
+            "claude-code": "1.0.0"
+          }
+        }
+      ]
     }
   ],
   "revoked": []
