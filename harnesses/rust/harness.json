@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "public/rust",
+  "version": "1.0.0",
+  "summary": "Rust with Cargo: workspace lints, clippy and rustfmt config, CI, a format hook and a starter",
+  "description": "Sets up a Rust project, or one crate of a Cargo workspace, so that clippy (warnings are errors), rustfmt and the tests are the gates an agent's work must pass: shared lints in [workspace.lints], clippy.toml and rustfmt.toml, a GitHub Actions workflow that runs the same three checks, and an after-edit hook that runs cargo fmt. As a starter it runs cargo new for a library crate on edition 2024.",
+  "stacks": ["rust", "cargo"],
+  "engines": { "harnessed": ">=0.0.0" },
+  "detect": [{ "file": "Cargo.toml" }],
+  "scope": "both",
+  "files": {
+    "root": [
+      {
+        "path": "Cargo.toml",
+        "mode": "keys",
+        "keys": [
+          "/workspace/lints/rust/unsafe_code",
+          "/workspace/lints/clippy/dbg_macro",
+          "/workspace/lints/clippy/todo",
+          "/workspace/lints/clippy/unimplemented",
+          "/workspace/lints/clippy/unwrap_used"
+        ]
+      },
+      { "path": "clippy.toml", "mode": "owned" },
+      { "path": "rustfmt.toml", "mode": "owned" },
+      { "path": ".gitignore", "mode": "section", "section": "ignores" },
+      { "path": ".github/workflows/rust.yml", "mode": "owned" }
+    ],
+    "package": [{ "path": "Cargo.toml", "mode": "keys", "keys": ["/lints/workspace"] }]
+  },
+  "intent": {
+    "root": {
+      "instructions": ["intent/instructions/rust.md"],
+      "hooks": [
+        {
+          "event": "after-edit",
+          "script": "intent/hooks/format.sh",
+          "blocking": false,
+          "globs": ["**/*.rs"]
+        }
+      ]
+    },
+    "package": { "instructions": ["intent/instructions/crate.md"] }
+  },
+  "checks": {
+    "root": {
+      "lint": "cargo clippy --workspace --all-targets -- -D warnings",
+      "typecheck": "cargo check --workspace --all-targets",
+      "test": "cargo test --workspace",
+      "build": "cargo build --workspace",
+      "format": "cargo fmt --all --check"
+    },
+    "package": {
+      "lint": "cargo clippy --all-targets -- -D warnings",
+      "typecheck": "cargo check --all-targets",
+      "test": "cargo test",
+      "build": "cargo build",
+      "format": "cargo fmt --check"
+    }
+  },
+  "create": {
+    "command": ["cargo", "new", "{{h:project.name}}", "--lib", "--vcs", "none", "--edition", "2024"],
+    "network": false,
+    "expects": ["Cargo.toml", "src/lib.rs"],
+    "why": "Creates the crate. There is no package to pin: the version is the installed Rust toolchain, and the edition is fixed here."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "hooks": [
+    {
+      "event": "after-edit",
+      "script": "intent/hooks/format.sh",
+      "why": "Runs cargo fmt after an edit to a .rs file, so the agent's code is formatted the way CI checks it"
+    }
+  ],
+  "create": {
+    "command": ["cargo", "new", "{{h:project.name}}", "--lib", "--vcs", "none", "--edition", "2024"],
+    "network": false,
+    "why": "Creates the starter crate with the installed Rust toolchain; it does not use the network"
+  },
+  "ci": [
+    {
+      "file": ".github/workflows/rust.yml",
+      "permissions": { "contents": "read" },
+      "secrets": [],
+      "actions": ["actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683"]
+    }
+  ],
+  "network": ["index.crates.io", "static.crates.io"]
+}
