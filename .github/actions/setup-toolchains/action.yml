@@ -1,0 +1,57 @@
+name: Set up the toolchains a harness needs
+description: >-
+  Installs Go, golangci-lint and Rust, each only when the harness's stacks, checks or create command
+  use it, at the versions pinned in .github/toolchains.json. Node and pnpm come from setup-engine.
+
+inputs:
+  harness:
+    description: The harness directory, such as harnesses/go.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # The versions come from the library's own file, never from the pull request: a harness's
+    # checks run its code, and it must not choose the toolchain they run on.
+    - name: Work out which toolchains the harness needs
+      id: needed
+      shell: bash
+      env:
+        HARNESS: ${{ inputs.harness }}
+      run: node "$GITHUB_WORKSPACE/.github/scripts/cli.ts" toolchains --harness "$HARNESS"
+
+    - name: Set up Go
+      if: steps.needed.outputs.go-version != ''
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version: ${{ steps.needed.outputs.go-version }}
+        # Nothing here is worth caching, and a cache a pull request wrote must not feed the next run.
+        cache: false
+
+    # `go install` at an exact version: the module proxy's answer is checked against the public
+    # checksum database, and it is how the Go harness's own workflow installs the same linter.
+    - name: Install golangci-lint
+      if: steps.needed.outputs.golangci-lint-version != ''
+      shell: bash
+      env:
+        VERSION: ${{ steps.needed.outputs.golangci-lint-version }}
+      run: |
+        set -euo pipefail
+        go install "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$VERSION"
+        echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+    # rustup is on the runner already; installing through it by exact version needs no extra action
+    # to trust, and rustup checks what it downloads against the hashes of the release's manifest.
+    - name: Install Rust
+      if: steps.needed.outputs.rust-toolchain != ''
+      shell: bash
+      env:
+        TOOLCHAIN: ${{ steps.needed.outputs.rust-toolchain }}
+      run: |
+        set -euo pipefail
+        rustup toolchain install "$TOOLCHAIN" --profile minimal \
+          --component clippy --component rustfmt --no-self-update
+        rustup default "$TOOLCHAIN"
+        cargo --version
+        cargo clippy --version
+        rustfmt --version
