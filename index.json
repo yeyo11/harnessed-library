@@ -35,6 +35,38 @@
           }
         }
       ]
+    },
+    {
+      "id": "public/monorepo-pnpm",
+      "path": "harnesses/monorepo-pnpm",
+      "summary": "A pnpm workspace with Biome, strict TypeScript, CI, release-please and a typecheck gate.",
+      "stacks": [
+        "pnpm",
+        "monorepo"
+      ],
+      "detect": [
+        {
+          "workspace": "pnpm"
+        }
+      ],
+      "maintainers": [
+        "@yeyo11"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "commit": "22453532fd7dd24b7d2cde7e568e2ef74576e797",
+          "tree": "2a9ce050d4e8ef3e8f33c62aca15419f20f15640",
+          "publishedAt": "2026-12-23T09:13:53Z",
+          "engines": {
+            "harnessed": ">=0.0.0"
+          },
+          "adapters": {
+            "agents-md": "1.0.0",
+            "claude-code": "1.0.0"
+          }
+        }
+      ]
     }
   ],
   "revoked": []
