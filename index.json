@@ -4,6 +4,38 @@
     "name": "harnessed-library",
     "namespace": "public"
   },
-  "harnesses": [],
+  "harnesses": [
+    {
+      "id": "public/go",
+      "path": "harnesses/go",
+      "summary": "Go: golangci-lint v2 config, vet and race-detector tests in CI, a gofmt hook, go.work aware, and a starter",
+      "stacks": [
+        "go"
+      ],
+      "detect": [
+        {
+          "file": "go.mod"
+        }
+      ],
+      "maintainers": [
+        "@yeyo11"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "commit": "787f0ba0ed1227825b31585b2ceaf5a2774cbc3f",
+          "tree": "e15ce9f5dde7fea2f725a5444bc293257b258fee",
+          "publishedAt": "2026-12-23T09:13:25Z",
+          "engines": {
+            "harnessed": ">=0.0.0"
+          },
+          "adapters": {
+            "agents-md": "1.0.0",
+            "claude-code": "1.0.0"
+          }
+        }
+      ]
+    }
+  ],
   "revoked": []
 }
