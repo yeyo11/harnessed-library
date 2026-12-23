@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "public/react-vite",
+  "version": "1.0.0",
+  "summary": "React 19 with Vite and TypeScript: Biome, strict types, Vitest with Testing Library, CI and an edit-time format hook.",
+  "description": "A starter and a set of quality gates for a React and Vite app written in TypeScript. The starter is create-vite's react-ts template, pinned. The harness adds Biome as the one linter and formatter, strict compiler options, Vitest with Testing Library in jsdom, a GitHub Actions workflow that runs every check, and a hook that formats and lints a file as soon as an agent edits it. It expects pnpm and the create-vite layout: tsconfig.json with tsconfig.app.json and tsconfig.node.json.",
+  "stacks": ["react", "vite"],
+  "engines": { "harnessed": ">=0.1.0" },
+  "detect": [
+    { "file": "package.json" },
+    { "dependency": "react" },
+    { "dependency": "vite" },
+    { "not": { "dependency": "next" } },
+    { "not": { "dependency": "@tanstack/react-start" } }
+  ],
+  "scope": "both",
+  "params": {
+    "ci": {
+      "type": "string",
+      "enum": ["github", "none"],
+      "default": "github",
+      "description": "Write a GitHub Actions workflow that runs the checks. Use none when a workspace root already runs them."
+    }
+  },
+  "files": {
+    "root": [
+      {
+        "path": ".github/workflows/react-vite.yml",
+        "mode": "owned",
+        "when": { "param": "ci", "equals": "github" }
+      }
+    ],
+    "package": [
+      { "path": "biome.json", "mode": "extends", "stub": "biome.stub.json" },
+      { "path": "tsconfig.app.json", "mode": "extends", "stub": "tsconfig.app.stub.json" },
+      { "path": "tsconfig.node.json", "mode": "keys", "keys": ["/include"] },
+      {
+        "path": "package.json",
+        "mode": "keys",
+        "keys": ["/scripts/lint", "/scripts/typecheck", "/scripts/test", "/scripts/format"]
+      },
+      { "path": ".gitignore", "mode": "section", "section": "tooling" },
+      { "path": "vitest.config.ts", "mode": "seed" },
+      { "path": "src/test/setup.ts", "mode": "seed" },
+      { "path": "src/test/smoke.test.tsx", "mode": "seed" }
+    ]
+  },
+  "intent": {
+    "package": {
+      "instructions": ["intent/instructions/react-vite.md"],
+      "rules": ["intent/rules/tests.md"],
+      "hooks": [
+        {
+          "event": "after-edit",
+          "script": "intent/hooks/format.sh",
+          "blocking": true,
+          "globs": ["**/*.{ts,tsx,css,json}"]
+        }
+      ]
+    }
+  },
+  "checks": {
+    "package": {
+      "lint": "pnpm exec biome check .",
+      "typecheck": "pnpm typecheck",
+      "test": "pnpm test",
+      "build": "pnpm build"
+    }
+  },
+  "dependencies": {
+    "package": {
+      "npm": {
+        "dev": {
+          "@biomejs/biome": "2.6.12",
+          "@testing-library/dom": "10.4.2",
+          "@testing-library/jest-dom": "8.0.0",
+          "@testing-library/react": "16.3.3",
+          "@testing-library/user-event": "14.6.15",
+          "jsdom": "31.3.0",
+          "vitest": "5.1.2"
+        }
+      }
+    }
+  },
+  "create": {
+    "command": [
+      "pnpm",
+      "dlx",
+      "create-vite@9.4.2",
+      "{{h:project.name}}",
+      "--template",
+      "react-ts",
+      "--no-immediate",
+      "--no-interactive",
+      "--no-eslint",
+      "--no-devtools"
+    ],
+    "network": true,
+    "expects": ["package.json", "vite.config.ts"],
+    "why": "Scaffold the project with create-vite's react-ts template, pinned to an exact version and told not to install, ask or start a dev server."
+  }
+}

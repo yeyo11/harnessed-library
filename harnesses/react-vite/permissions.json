@@ -1,0 +1,49 @@
+{
+  "hooks": [
+    {
+      "event": "after-edit",
+      "script": "intent/hooks/format.sh",
+      "why": "Formats and lints a file with the project's own Biome right after an agent edits it, and hands what is left back to the agent in the same turn."
+    }
+  ],
+  "create": {
+    "command": [
+      "pnpm",
+      "dlx",
+      "create-vite@9.4.2",
+      "{{h:project.name}}",
+      "--template",
+      "react-ts",
+      "--no-immediate",
+      "--no-interactive",
+      "--no-eslint",
+      "--no-devtools"
+    ],
+    "network": true,
+    "why": "Scaffold the project with create-vite's react-ts template, pinned to an exact version and told not to install, ask or start a dev server."
+  },
+  "dependencies": {
+    "npm": [
+      "@biomejs/biome@2.6.12",
+      "@testing-library/dom@10.4.2",
+      "@testing-library/jest-dom@8.0.0",
+      "@testing-library/react@16.3.3",
+      "@testing-library/user-event@14.6.15",
+      "jsdom@31.3.0",
+      "vitest@5.1.2"
+    ]
+  },
+  "ci": [
+    {
+      "file": ".github/workflows/react-vite.yml",
+      "permissions": { "contents": "read" },
+      "secrets": [],
+      "actions": [
+        "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af"
+      ]
+    }
+  ],
+  "packageScripts": ["lint", "typecheck", "test", "format"],
+  "network": ["registry.npmjs.org"]
+}

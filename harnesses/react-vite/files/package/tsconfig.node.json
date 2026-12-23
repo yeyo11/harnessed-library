@@ -1,0 +1,3 @@
+{
+  "include": ["vitest.config.ts"]
+}

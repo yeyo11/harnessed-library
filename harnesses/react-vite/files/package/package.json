@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "lint": "biome check .",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "format": "biome format --write ."
+  }
+}

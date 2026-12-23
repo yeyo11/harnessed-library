@@ -1,0 +1,26 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "files": {
+    "includes": [
+      "**/*.{ts,tsx,js,jsx,mjs,cjs,json,jsonc}",
+      "!**/dist",
+      "!**/coverage",
+      "!**/.harnessed",
+      "!**/.claude",
+      "!**/harnessed.lock.json"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "indentWidth": 2 },
+  "javascript": { "formatter": { "quoteStyle": "single", "semicolons": "asNeeded" } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "suspicious": { "noExplicitAny": "error" },
+      "security": { "noBlankTarget": "warn" },
+      "a11y": { "noAmbiguousAnchorText": "warn" }
+    }
+  },
+  "overrides": [{ "includes": ["**/tsconfig*.json"], "formatter": { "enabled": false } }],
+  "assist": { "enabled": true, "actions": { "source": { "organizeImports": "on" } } }
+}

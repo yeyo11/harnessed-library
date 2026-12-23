@@ -1,0 +1,9 @@
+{
+  "description": "A pnpm workspace whose apps/web package is a create-vite React and TypeScript app.",
+  "stacks": ["react", "vite", "pnpm", "monorepo"],
+  "targets": [
+    { "path": ".", "part": "root" },
+    { "path": "apps/web", "part": "package" }
+  ],
+  "install": ["pnpm", "install"]
+}
