@@ -17,7 +17,7 @@ env:
   # TEMPORARY, until the engine is on npm: the commit of github.com/yeyo11/harnessed the scripts in
   # .github/scripts are written against (its --json output, format 1). Change it only together
   # with them, and the same in index.yml.
-  HARNESSED_REF: 6e1be0e6eeca994eec9877e30316b72cedd30ea9
+  HARNESSED_REF: 00c2d97361e7558481323d36d79cc133e06d6ab3
 
 jobs:
   tooling:

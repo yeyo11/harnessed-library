@@ -13,7 +13,7 @@ concurrency:
 
 env:
   # TEMPORARY, as in pull-request.yml, and pinned to the same commit.
-  HARNESSED_REF: 6e1be0e6eeca994eec9877e30316b72cedd30ea9
+  HARNESSED_REF: 00c2d97361e7558481323d36d79cc133e06d6ab3
 
 jobs:
   index:
