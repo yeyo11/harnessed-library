@@ -14,9 +14,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # TEMPORARY: the engine is not on npm yet. Set the repository variable HARNESSED_REF to a full
-  # commit SHA of github.com/yeyo11/harnessed; the fallback is its moving main branch.
-  HARNESSED_REF: ${{ vars.HARNESSED_REF || 'main' }}
+  # TEMPORARY, until the engine is on npm: the commit of github.com/yeyo11/harnessed the scripts in
+  # .github/scripts are written against (its --json output, format 1). Change it only together
+  # with them, and the same in index.yml.
+  HARNESSED_REF: 00c2d97361e7558481323d36d79cc133e06d6ab3
 
 jobs:
   tooling:
@@ -62,6 +63,10 @@ jobs:
       - uses: ./.github/actions/setup-engine
         with:
           engine-ref: ${{ env.HARNESSED_REF }}
+      # After the engine, which brings Node: the choice of toolchains is read by a script.
+      - uses: ./.github/actions/setup-toolchains
+        with:
+          harness: harnesses/${{ needs.scope.outputs.harness }}
       - name: Validate
         env:
           HARNESS: harnesses/${{ needs.scope.outputs.harness }}

@@ -1,8 +1,9 @@
 # Fixtures
 
 Sample repositories the library's CI applies a harness to. Each directory holds a `fixture.json`
-next to the files of a small, working repository. CI copies it to a scratch directory, makes it a
-git repository, applies the harness to every target, installs, and runs the harness's `checks`.
+next to the files of a small, working repository. CI copies it (without `fixture.json`, which is
+CI's, not the repository's) to a scratch directory, makes it a git repository, applies the
+harness to every target, installs, and runs the harness's `checks`.
 
 ```json
 {
