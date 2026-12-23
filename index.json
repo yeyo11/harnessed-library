@@ -185,6 +185,43 @@
           }
         }
       ]
+    },
+    {
+      "id": "public/tanstack-start",
+      "path": "harnesses/tanstack-start",
+      "summary": "TanStack Start (React) with Biome, strict TypeScript, Vitest and a CI workflow; a pinned starter.",
+      "stacks": [
+        "tanstack-start",
+        "tanstack-router",
+        "react",
+        "vite"
+      ],
+      "detect": [
+        {
+          "file": "package.json"
+        },
+        {
+          "dependency": "@tanstack/react-start"
+        }
+      ],
+      "maintainers": [
+        "@yeyo11"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "commit": "95caf99fb7f431f4c9b93c851678b738889ee7f7",
+          "tree": "66e744531c0191795be3b73b6361e6482b527b06",
+          "publishedAt": "2026-12-23T09:16:02Z",
+          "engines": {
+            "harnessed": ">=0.1.0"
+          },
+          "adapters": {
+            "agents-md": "1.0.0",
+            "claude-code": "1.0.0"
+          }
+        }
+      ]
     }
   ],
   "revoked": []
