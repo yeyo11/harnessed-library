@@ -1,0 +1,51 @@
+{
+  "scripts": [
+    {
+      "id": "refresh-lockfile",
+      "command": [
+        "pnpm",
+        "install",
+        "--lockfile-only",
+        "--ignore-scripts",
+        "--ignore-pnpmfile",
+        "--no-frozen-lockfile"
+      ],
+      "when": "apply",
+      "why": "Writes or updates pnpm-lock.yaml for the dependency this harness adds, without installing anything or running a package's scripts, so that a CI run with --frozen-lockfile works from the first commit."
+    }
+  ],
+  "create": {
+    "command": [
+      "pnpm",
+      "dlx",
+      "@nestjs/cli@12.1.0",
+      "new",
+      "{{h:project.name}}",
+      "--package-manager",
+      "pnpm",
+      "--skip-install",
+      "--skip-git",
+      "--no-interactive",
+      "--skip-skills",
+      "--no-observe"
+    ],
+    "network": true,
+    "why": "Runs the Nest CLI at an exact version to write the starter's files. It downloads the CLI from the npm registry; --skip-install, --skip-git, --no-interactive, --skip-skills and --no-observe keep it from installing, asking, making a repository or adding agent files and telemetry."
+  },
+  "dependencies": {
+    "npm": ["@biomejs/biome@2.6.12"]
+  },
+  "ci": [
+    {
+      "file": ".github/workflows/nestjs.yml",
+      "permissions": { "contents": "read" },
+      "secrets": [],
+      "actions": [
+        "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af"
+      ]
+    }
+  ],
+  "packageScripts": ["format", "lint", "typecheck"],
+  "network": ["registry.npmjs.org"]
+}

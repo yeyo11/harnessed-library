@@ -1,0 +1,6 @@
+{
+  "description": "An existing NestJS 12 app as the Nest CLI writes it (ESM, Vitest), without Oxlint, Prettier or a typecheck script.",
+  "stacks": ["nestjs", "node"],
+  "targets": [{ "path": ".", "part": "package" }],
+  "install": ["pnpm", "install"]
+}

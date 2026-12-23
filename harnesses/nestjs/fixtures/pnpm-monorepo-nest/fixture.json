@@ -1,0 +1,9 @@
+{
+  "description": "A pnpm workspace whose apps/api package is a NestJS 12 app as the Nest CLI writes it.",
+  "stacks": ["nestjs", "node", "pnpm", "monorepo"],
+  "targets": [
+    { "path": ".", "part": "root" },
+    { "path": "apps/api", "part": "package" }
+  ],
+  "install": ["pnpm", "install"]
+}
