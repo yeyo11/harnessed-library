@@ -731,12 +731,31 @@ left open. L2–L8 and the engine's E1, E4 and E7 depend on them.
   `package.json`, `tsconfig.json`, `biome.json` and `.gitignore` are outside L1's ownership list,
   but the scripts need them, so L1 created them. **No runtime dependencies**; the three dev
   dependencies are `typescript`, `@types/node` and `@biomejs/biome`.
-- **Engine commands L1 assumes** (all in `.github/scripts/engine.ts`, the one place to change):
-  `harnessed validate <dir>`, `harnessed apply <dir> --here --target <path> --accept-all`,
-  `harnessed new <dir> <project> --accept-all`, `harnessed library index <dir> --out <file>` and
-  `harnessed --version`. `--accept-all` is used only in CI on a throwaway copy of a fixture. E4 and
-  E7 should provide these forms or tell the library to change `engine.ts`. `library index` is
-  expected to emit the index without `publishedAt`, listing only each harness's current version.
+- **Engine commands** (all in `.github/scripts/engine.ts`, the one place to change). L1 assumed
+  an `--accept-all` the engine does not have, on purpose (6.3). Rewritten on 2026-12-23 against
+  the engine at `6e1be0e6eeca994eec9877e30316b72cedd30ea9` and its `--json` output (format 1):
+  - `harnessed validate <dir>`.
+  - Per fixture target: `harnessed apply public/<name> --library <repo> --here --target <path>
+    --dry-run --json`; CI recomputes each item's sha256 from the `source` the plan prints (the
+    file's bytes, the value's canonical JSON, the argv's JSON) and refuses a mismatch or an item
+    without a source, logs each item (id, kind, where it goes, its content), then runs the same
+    command without `--dry-run`, with `--accept <id>=<sha256>` per item and `--plan-hash`. A
+    script that fails, or executable content a script wrote beyond the plan (`unreviewed`), fails
+    the run.
+  - A starter, in the engine's three calls: `new public/<name> <dir> --library <repo> --dry-run
+    --json` (the `create` item; its hash is checked against its argv), then `new
+    public/<name>@<version> <dir> --accept create=<sha256> --json` (runs `create`, stops with
+    status `needs-answers` and the apply's plan), then the same with `--resume`, each item
+    accepted and `--plan-hash`.
+  - `--library <repo>` reads the harness from the repository's git objects at `HEAD` (the pull
+    request's merge commit in CI) with no index, wait or revocation; locally the script refuses
+    to run on a harness with uncommitted changes, since they would not be what runs.
+  - `harnessed library index . --namespace public --name harnessed-library`: the engine has no
+    `--out` and writes `./index.json` in place, from `HEAD` and the tags, with `publishedAt` as
+    the commit time; the script reads it, puts the committed file back, and stamps only the new
+    versions with the merge time, as before.
+  - The workflows pin the engine commit in `HARNESSED_REF` (no repository variable, no `main`
+    fallback), so the scripts and the engine they are written against change together.
 - **History lives in the committed `index.json`.** The merge workflow merges the engine's index
   with the previous one: published versions are kept untouched, a published version whose tree
   changed is an error, only new versions get `publishedAt` (the merge time), `revoked` and
@@ -751,15 +770,36 @@ left open. L2–L8 and the engine's E1, E4 and E7 depend on them.
   `targets` (path and `root`/`package`) and an optional `install`. A shared fixture applies when
   all its `stacks` tags are among the harness's `stacks`; a harness may add its own under
   `harnesses/<name>/fixtures/`. A harness with a `create` entry is also run as a starter. The
-  harness's `checks` are read as a string (run with `sh -c`), an argv array, or `{ root, package }`
-  of either. No fixture applicable is a failure.
+  harness's `checks` are read in the engine's shape, `{ root?: { lint?, typecheck?, test?,
+  build?, format? }, package?: {...} }`, each a shell line run with `sh -c` (L1 read `checks.lint`
+  and so on directly, so until 2026-12-23 no check ran at all): a target runs its part's checks,
+  a starter each kind from `root`, else from `package`. A scenario that runs no check fails, and
+  no fixture applicable is a failure. `fixture.json` is not copied into the scratch repository
+  (a harness's own lint would check it). A starter is installed with the manager its
+  `package.json` names, else its lockfile's, else the one that ran `create`.
 - **Not done in L1:** the check that `evals/report.json` names the current tree (Q3). It needs the
-  report's format, which the plan does not fix; for now review does it. The third-party actions
-  (`actions/checkout`, `actions/setup-node`) are pinned by SHA written from memory with no network
-  available: the owner should confirm them before the first run.
-- **Temporary:** the engine is installed from the git ref in the repository variable
-  `HARNESSED_REF` (fallback `main`) by `.github/actions/setup-engine`; replace it with an exact
-  `@yeyo11/harnessed` version once published.
+  report's format, which the plan does not fix; for now review does it.
+- **Actions, checked 2026-12-23.** Every `uses:` in `.github` is pinned by commit SHA with its
+  `# vX.Y.Z` comment, and each SHA was compared with `git ls-remote <repo> refs/tags/<tag>` (L1 had
+  written them from memory): `actions/checkout` v4.2.2, `actions/setup-node` v4.1.0 and
+  `actions/setup-go` v7.1.0 all match (lightweight tags, so the tag's SHA is the commit). Newer
+  majors of the first two exist; moving to them is a change of its own.
+- **Toolchains per harness** (`setup-toolchains`, `toolchains.ts`). The harness job installs only
+  what the harness's checks need, decided from its `stacks`, the command words in its `checks` and
+  its `create` command: Go (`actions/setup-go`, `cache: false`) for `go`/`gofmt`, golangci-lint for
+  a check that runs it, Rust (rustup's pinned toolchain with clippy and rustfmt) for
+  `cargo`/`rustc`/`rustfmt`. A Go pull request installs no Rust; a Node one installs neither.
+  Departure from the task's wording ("the version the harness pins"): the harness format has no
+  field for toolchain versions and a pull request must not pick the toolchain its own checks run
+  on, so the versions are the library's, in `.github/toolchains.json` (a harness pull request
+  cannot change it: the scope check allows one harness directory only). golangci-lint is installed
+  with `go install ...@<exact version>` (checked against the public checksum database, and what the
+  Go harness's own workflow does), not through its official action or a binary with a checksum:
+  neither could be verified without network access beyond `ls-remote`; swap it when someone can
+  read the release's checksum file.
+- **Temporary:** the engine is built from the commit `HARNESSED_REF` pins in both workflows by
+  `.github/actions/setup-engine`; replace it with an exact `@yeyo11/harnessed` version once
+  published.
 
 ### Claudio (this repository)
 

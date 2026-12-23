@@ -39,9 +39,16 @@ runs `harnessed validate` on it, applies it to the matching fixtures, and runs t
 `checks` on the result. When a pull request is merged, a workflow regenerates `index.json`, records
 `publishedAt` for each new version, and tags it `<name>@<version>`.
 
-The engine is not on npm yet, so the workflows install it from a git ref: set the repository
-variable `HARNESSED_REF` to a full commit SHA of `yeyo11/harnessed`. This is temporary; see
+The engine is not on npm yet, so the workflows build it from the commit of `yeyo11/harnessed` that
+`HARNESSED_REF` pins in both workflow files; the scripts in `.github/scripts` are written against
+that commit's `--json` output, so the two change together. This is temporary; see
 `.github/actions/setup-engine/action.yml`.
+
+CI has no "accept all", because the engine has none. For each fixture target it plans with
+`--dry-run --json`, recomputes every executable item's sha256 from the source the plan prints,
+writes each item (id, kind, where it goes, what it runs) to the log, then applies that exact plan
+with `--accept <id>=<sha256>` for each item and `--plan-hash`. A starter follows the engine's
+three calls for `new`: read `create`, run it, then apply with `--resume`.
 
 ### Working on this repository's tooling
 
