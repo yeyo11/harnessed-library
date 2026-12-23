@@ -12,8 +12,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # TEMPORARY, as in pull-request.yml.
-  HARNESSED_REF: ${{ vars.HARNESSED_REF || 'main' }}
+  # TEMPORARY, as in pull-request.yml, and pinned to the same commit.
+  HARNESSED_REF: 6e1be0e6eeca994eec9877e30316b72cedd30ea9
 
 jobs:
   index:

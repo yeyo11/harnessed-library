@@ -14,9 +14,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # TEMPORARY: the engine is not on npm yet. Set the repository variable HARNESSED_REF to a full
-  # commit SHA of github.com/yeyo11/harnessed; the fallback is its moving main branch.
-  HARNESSED_REF: ${{ vars.HARNESSED_REF || 'main' }}
+  # TEMPORARY, until the engine is on npm: the commit of github.com/yeyo11/harnessed the scripts in
+  # .github/scripts are written against (its --json output, format 1). Change it only together
+  # with them, and the same in index.yml.
+  HARNESSED_REF: 6e1be0e6eeca994eec9877e30316b72cedd30ea9
 
 jobs:
   tooling:

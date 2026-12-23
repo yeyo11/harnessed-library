@@ -2,9 +2,8 @@
 // Output is plain English; a non-zero exit means the pull request or merge must stop.
 
 import { execFileSync, spawn } from "node:child_process";
-import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { indexArgv, validateArgv } from "./engine.ts";
 import {
@@ -18,16 +17,28 @@ import {
 import { type LibraryIndex, stampIndex } from "./index-stamp.ts";
 import { checkScope } from "./scope.ts";
 
-const exec: Exec = (argv, { cwd }) =>
+const INDEX_FILE = "index.json";
+// The public library's namespace (plan, 8.1); the engine needs it only for the very first index.
+const NAMESPACE = "public";
+const LIBRARY_NAME = "harnessed-library";
+
+const exec: Exec = (argv, { cwd, capture }) =>
   new Promise((resolve) => {
     const [cmd, ...rest] = argv;
-    if (!cmd) return resolve(1);
-    const child = spawn(cmd, rest, { cwd, stdio: "inherit" });
+    if (!cmd) return resolve({ code: 1, stdout: "" });
+    const child = spawn(cmd, rest, {
+      cwd,
+      stdio: ["inherit", capture ? "pipe" : "inherit", "inherit"],
+    });
+    const out: Buffer[] = [];
+    child.stdout?.on("data", (chunk: Buffer) => out.push(chunk));
     child.on("error", (err) => {
       console.error(`Could not start "${cmd}": ${err.message}`);
-      resolve(127);
+      resolve({ code: 127, stdout: "" });
     });
-    child.on("close", (code) => resolve(code ?? 1));
+    child.on("close", (code) =>
+      resolve({ code: code ?? 1, stdout: Buffer.concat(out).toString("utf8") }),
+    );
   });
 
 function git(...args: string[]): string {
@@ -99,26 +110,28 @@ async function index(argv: string[]): Promise<number> {
     );
     return 2;
   }
-  // The engine reads the tree; this script adds the history only the committed index holds.
-  const scratch = mkdtempSync(join(tmpdir(), "harnessed-index-"));
-  const raw = join(scratch, "next.json");
-  const built = await exec(indexArgv(".", raw), { cwd: "." });
-  if (built !== 0) {
-    rmSync(scratch, { recursive: true, force: true });
-    console.error("The engine could not build the index from the tree.");
-    return 1;
-  }
-  const read = (file: string): LibraryIndex => JSON.parse(readFileSync(file, "utf8"));
+  const read = (text: string): LibraryIndex => JSON.parse(text);
   let previous: LibraryIndex | null = null;
   if (values.previous) {
     try {
-      previous = read(values.previous);
+      previous = read(readFileSync(values.previous, "utf8"));
     } catch {
       previous = null; // the very first index has no predecessor
     }
   }
+  // The engine reads the tree and writes ./index.json in place (it has no --out); this script
+  // adds the history only the committed index holds, so the file is put back as it was before
+  // the stamped index is written to --out.
+  const committed = existsSync(INDEX_FILE) ? readFileSync(INDEX_FILE) : null;
+  const built = await exec(indexArgv(".", NAMESPACE, LIBRARY_NAME), { cwd: "." });
+  const raw = built.code === 0 ? readFileSync(INDEX_FILE, "utf8") : null;
+  if (committed === null) rmSync(INDEX_FILE, { force: true });
+  else writeFileSync(INDEX_FILE, committed);
+  if (raw === null) {
+    console.error("The engine could not build the index from the tree.");
+    return 1;
+  }
   const next = read(raw);
-  rmSync(scratch, { recursive: true, force: true });
   const { index: stamped, published } = stampIndex({ previous, next, now: values.now });
   writeFileSync(values.out, `${JSON.stringify(stamped, null, 2)}\n`);
   if (values["tags-out"]) {
@@ -135,7 +148,7 @@ async function validate(argv: string[]): Promise<number> {
     console.error("Usage: validate --harness harnesses/<name>");
     return 2;
   }
-  return exec(validateArgv(values.harness), { cwd: "." });
+  return (await exec(validateArgv(values.harness), { cwd: "." })).code;
 }
 
 async function fixtures(argv: string[]): Promise<number> {
@@ -149,8 +162,27 @@ async function fixtures(argv: string[]): Promise<number> {
     string,
     unknown
   >;
+  if (typeof manifest.id !== "string") {
+    console.error(`${harnessDir}/harness.json has no "id".`);
+    return 1;
+  }
+  // The engine reads the harness from the library's HEAD, not from the working tree: in CI the
+  // two are the same commit, but locally an uncommitted edit would not be what runs.
+  const dirty = git("status", "--porcelain", "--", harnessDir).trim();
+  if (dirty !== "") {
+    console.error(
+      `${harnessDir} has changes that are not committed, and the engine reads the harness as committed at HEAD. Commit them first:\n${dirty}`,
+    );
+    return 1;
+  }
+  const harness = { id: manifest.id, library: resolve(".") };
   const stacks = Array.isArray(manifest.stacks) ? (manifest.stacks as string[]) : [];
-  const checks = (manifest.checks ?? {}) as Record<string, unknown>;
+  const checks = manifest.checks;
+  // `harnessed new` makes the project's first commit; a CI runner has no git identity of its own.
+  process.env.GIT_AUTHOR_NAME ??= "harnessed-library CI";
+  process.env.GIT_AUTHOR_EMAIL ??= "ci@invalid";
+  process.env.GIT_COMMITTER_NAME ??= process.env.GIT_AUTHOR_NAME;
+  process.env.GIT_COMMITTER_EMAIL ??= process.env.GIT_AUTHOR_EMAIL;
 
   const chosen = selectFixtures(
     stacks,
@@ -160,10 +192,10 @@ async function fixtures(argv: string[]): Promise<number> {
   const results: RunResult[] = [];
   const log = (line: string) => console.log(line);
   for (const fixture of chosen) {
-    results.push(await runFixture({ harnessDir, checks, fixture, exec, log }));
+    results.push(await runFixture({ harness, checks, fixture, exec, log }));
   }
   if (manifest.create !== undefined) {
-    results.push(await runStarter({ harnessDir, checks, exec, log }));
+    results.push(await runStarter({ harness, checks, exec, log }));
   }
 
   if (results.length === 0) {
