@@ -153,6 +153,38 @@
           }
         }
       ]
+    },
+    {
+      "id": "public/rust",
+      "path": "harnesses/rust",
+      "summary": "Rust with Cargo: workspace lints, clippy and rustfmt config, CI, a format hook and a starter",
+      "stacks": [
+        "rust",
+        "cargo"
+      ],
+      "detect": [
+        {
+          "file": "Cargo.toml"
+        }
+      ],
+      "maintainers": [
+        "@yeyo11"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "commit": "00563bebec6164026c178085a00ce2b764475f35",
+          "tree": "4d3a029e0a9973a3a75c06289c1507de092e3409",
+          "publishedAt": "2026-12-23T09:15:16Z",
+          "engines": {
+            "harnessed": ">=0.0.0"
+          },
+          "adapters": {
+            "agents-md": "1.0.0",
+            "claude-code": "1.0.0"
+          }
+        }
+      ]
     }
   ],
   "revoked": []
