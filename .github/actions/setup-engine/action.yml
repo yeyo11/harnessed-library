@@ -22,11 +22,22 @@ runs:
       shell: bash
       run: corepack enable
 
-    - name: Install the engine from git (temporary, see the input above)
+    # A git dependency is not built on install (npm cannot run the engine's prepare without its
+    # pnpm lockfile, and pnpm blocks dependencies' builds), so the engine is cloned and built here
+    - name: Build the engine from source (temporary, see the input above)
       shell: bash
       env:
         ENGINE_REF: ${{ inputs.engine-ref }}
-      run: npm install --global "github:yeyo11/harnessed#${ENGINE_REF}"
+      run: |
+        set -euo pipefail
+        engine="$RUNNER_TEMP/harnessed"
+        git clone --quiet --filter=blob:none https://github.com/yeyo11/harnessed.git "$engine"
+        git -C "$engine" checkout --quiet "$ENGINE_REF"
+        (cd "$engine" && pnpm install --frozen-lockfile && pnpm build)
+        mkdir -p "$RUNNER_TEMP/bin"
+        chmod +x "$engine/dist/cli/index.js"
+        ln -s "$engine/dist/cli/index.js" "$RUNNER_TEMP/bin/harnessed"
+        echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
     - name: Check the engine runs
       shell: bash
