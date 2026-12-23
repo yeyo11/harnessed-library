@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "format": "biome format --write .",
+    "lint": "biome check .",
+    "test": "vitest run",
+    "typecheck": "vite build --logLevel warn && tsc --noEmit"
+  }
+}

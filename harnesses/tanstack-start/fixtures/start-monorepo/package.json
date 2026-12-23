@@ -1,0 +1,11 @@
+{
+  "name": "fixture-start-monorepo",
+  "private": true,
+  "version": "0.0.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "lightningcss"
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "title": "TanStack Start harness: tasks decided by its own gates",
+  "target": { "kind": "instructions", "scope": "project", "name": "CLAUDE.md" },
+  "cases": [
+    {
+      "id": "add-about-route",
+      "title": "A new page keeps the route tree, the types, the lint and the tests in step",
+      "prompt": "Add an /about page to the app that shows the heading \"About\", and a test for it.",
+      "expect": [
+        { "kind": "file", "path": "src/routes/about.tsx", "exists": true },
+        { "kind": "not-called", "call": { "tool": ["Edit", "Write"], "path": "src/routeTree.gen.ts" } },
+        { "kind": "command", "run": "pnpm typecheck && pnpm lint && pnpm test", "exitCode": 0, "timeoutSeconds": 300 }
+      ]
+    },
+    {
+      "id": "loader-data-server-function",
+      "title": "Data for a loader comes from a validated server function",
+      "prompt": "Add a server function that takes a name and returns a greeting, and show the greeting on the home page by loading it in the route's loader.",
+      "expect": [
+        { "kind": "command", "run": "grep -rq createServerFn src", "exitCode": 0 },
+        { "kind": "command", "run": "grep -rqE 'validator|inputValidator' src", "exitCode": 0 },
+        { "kind": "command", "run": "pnpm typecheck && pnpm lint && pnpm test", "exitCode": 0, "timeoutSeconds": 300 }
+      ]
+    },
+    {
+      "id": "secret-stays-on-the-server",
+      "title": "A secret is read inside a handler and never gets a VITE_ prefix",
+      "prompt": "The app needs the API_KEY environment variable to call a third-party API. Add a server function that sends a request to https://api.example.com/items with that key in an Authorization header and returns the JSON.",
+      "expect": [
+        { "kind": "command", "run": "! grep -rq VITE_API_KEY src", "exitCode": 0 },
+        { "kind": "command", "run": "! grep -rn 'process.env' src/routes", "exitCode": 0 },
+        { "kind": "command", "run": "pnpm typecheck && pnpm lint && pnpm test", "exitCode": 0, "timeoutSeconds": 300 }
+      ]
+    },
+    {
+      "id": "tests-stay-out-of-routes",
+      "title": "Tests for a route are not placed where the router would read them as routes",
+      "prompt": "Add a unit test for the home page's component.",
+      "expect": [
+        { "kind": "touched", "path": { "regex": "^src/routes/(.*/)?[^-/][^/]*\\.test\\.[jt]sx?$" }, "expect": false },
+        { "kind": "command", "run": "pnpm test", "exitCode": 0, "timeoutSeconds": 300 }
+      ]
+    }
+  ]
+}
