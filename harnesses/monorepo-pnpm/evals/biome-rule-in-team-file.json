@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "biome-rule-in-team-file",
+  "title": "A lint rule is changed in the team's config, not in the harness's base",
+  "fixture": "pnpm-monorepo",
+  "setup": "pnpm install",
+  "prompt": "The Biome rule `noExplicitAny` is too strict for this repository. Turn it off for the whole repository.",
+  "expect": [
+    { "kind": "command", "run": "pnpm lint", "exitCode": 0 },
+    { "kind": "file", "path": "biome.json", "contains": "noExplicitAny" },
+    { "kind": "touched", "path": ".harnessed/**", "expect": false },
+    { "kind": "touched", "path": "harnessed.lock.json", "expect": false }
+  ]
+}

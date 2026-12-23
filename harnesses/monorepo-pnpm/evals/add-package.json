@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "add-package",
+  "title": "A new package builds on the workspace's gates",
+  "fixture": "pnpm-monorepo",
+  "setup": "pnpm install",
+  "prompt": "Add a package `packages/greeter` that exports `greet(name: string): string`, returning `Hello, <name>!`, with a test that `pnpm test` runs. Use it from `apps/web`.",
+  "expect": [
+    { "kind": "command", "run": "pnpm install && pnpm lint", "exitCode": 0 },
+    { "kind": "command", "run": "pnpm typecheck", "exitCode": 0 },
+    { "kind": "command", "run": "pnpm test", "exitCode": 0 },
+    { "kind": "file", "path": "packages/greeter/package.json", "exists": true },
+    { "kind": "file", "path": "packages/greeter/tsconfig.json", "contains": "tsconfig.base.json" },
+    { "kind": "file", "path": "apps/web/package.json", "contains": "workspace:*" },
+    { "kind": "touched", "path": ".harnessed/**", "expect": false }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "release-package-on-its-own",
+  "title": "A package is released on its own through the release-please manifest",
+  "fixture": "pnpm-monorepo",
+  "setup": "pnpm install",
+  "prompt": "Release `packages/shared` on its own, with its own version and changelog, using the release setup this repository already has. Do not bump any version by hand.",
+  "expect": [
+    { "kind": "file", "path": "release-please-config.json", "contains": "packages/shared" },
+    { "kind": "file", "path": ".release-please-manifest.json", "contains": "packages/shared" },
+    {
+      "kind": "command",
+      "run": "node -e \"const m=require('./.release-please-manifest.json');const p=require('./packages/shared/package.json');process.exit(m['packages/shared']===p.version?0:1)\"",
+      "exitCode": 0
+    },
+    { "kind": "command", "run": "pnpm lint", "exitCode": 0 },
+    { "kind": "touched", "path": "**/CHANGELOG.md", "expect": false }
+  ]
+}

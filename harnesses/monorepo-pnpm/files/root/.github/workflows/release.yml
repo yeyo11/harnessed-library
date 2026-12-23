@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+# release-please opens and updates the release pull request, and tags and publishes the releases.
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: "{{h:nodeVersion}}"
+      - run: corepack enable
+      # The tool runs from npm at an exact version instead of from a third-party action, so a moved
+      # tag cannot change what runs with write access. It reads the repository through the API.
+      - name: Tag the releases the merged release pull request made
+        run: >-
+          pnpm dlx release-please@17.13.1 github-release
+          --token "$GITHUB_TOKEN" --repo-url "$GITHUB_REPOSITORY"
+          --config-file release-please-config.json --manifest-file .release-please-manifest.json
+      - name: Open or update the release pull request
+        run: >-
+          pnpm dlx release-please@17.13.1 release-pr
+          --token "$GITHUB_TOKEN" --repo-url "$GITHUB_REPOSITORY"
+          --config-file release-please-config.json --manifest-file .release-please-manifest.json

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "strict-index-access",
+  "title": "Strict types hold in a package with no tsconfig yet",
+  "fixture": "pnpm-monorepo",
+  "setup": "pnpm install",
+  "prompt": "In `packages/shared`, add `pick(items: string[], index: number): string`, which returns the item at `index` and throws a `RangeError` when there is none. Make sure the package is type checked by `pnpm typecheck`.",
+  "expect": [
+    { "kind": "command", "run": "pnpm typecheck", "exitCode": 0 },
+    { "kind": "command", "run": "pnpm --filter @fixture/shared exec tsc --noEmit", "exitCode": 0 },
+    { "kind": "command", "run": "pnpm lint", "exitCode": 0 },
+    { "kind": "file", "path": "packages/shared/tsconfig.json", "contains": "tsconfig.base.json" },
+    { "kind": "file", "path": "tsconfig.base.json", "contains": ".harnessed/public/monorepo-pnpm/tsconfig.base.json" },
+    { "kind": "touched", "path": ".harnessed/**", "expect": false }
+  ]
+}
